@@ -74,7 +74,7 @@ export default function ResetPassword() {
       <div className="w-full text-center">
         <div className="mb-6 flex justify-center">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-red-100">
-            <AlertCircle className="h-10 w-10 text-red-600" />
+            <AlertCircle className="h-10 w-10 text-red-700" />
           </div>
         </div>
         <h2 className="text-2xl font-bold text-slate-900 mb-2">Invalid reset link</h2>
@@ -83,7 +83,7 @@ export default function ResetPassword() {
         </p>
         <Link
           to="/forgot-password"
-          className="mt-8 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors"
+          className="mt-8 inline-flex items-center gap-2 rounded-lg bg-purple-500 px-6 py-2.5 text-sm font-semibold text-slate-950 shadow-sm hover:bg-purple-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Request a new link
@@ -108,7 +108,7 @@ export default function ResetPassword() {
         </p>
         <Link
           to="/login"
-          className="mt-8 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors"
+          className="mt-8 inline-flex items-center gap-2 rounded-lg bg-purple-500 px-6 py-2.5 text-sm font-semibold text-slate-950 shadow-sm hover:bg-purple-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Login
@@ -160,7 +160,7 @@ export default function ResetPassword() {
             </button>
           </div>
           {errors.password && (
-            <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>
+            <p className="mt-1 text-xs text-red-700">{errors.password.message}</p>
           )}
         </div>
 
@@ -195,14 +195,14 @@ export default function ResetPassword() {
             </button>
           </div>
           {errors.confirmPassword && (
-            <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>
+            <p className="mt-1 text-xs text-red-700">{errors.confirmPassword.message}</p>
           )}
         </div>
 
         {/* Error alert */}
         {formError && (
           <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
-            <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-red-700 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-red-700">{formError}</p>
           </div>
         )}
@@ -211,7 +211,7 @@ export default function ResetPassword() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+          className="w-full flex items-center justify-center gap-2 rounded-lg bg-purple-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-sm hover:bg-purple-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
         >
           {isLoading ? (
             <>

@@ -51,7 +51,7 @@ export function AreaChart({
   dataKey,
   xKey,
   title,
-  color = '#4f46e5',
+  color = '#1636ae',
   formatValue,
 }: AreaChartProps) {
   return (
@@ -70,15 +70,15 @@ export function AreaChart({
                 <stop offset="95%" stopColor={color} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#eaeef9" />
             <XAxis
               dataKey={xKey}
-              tick={{ fontSize: 12, fill: '#64748b' }}
+              tick={{ fontSize: 12, fill: '#4f5b82' }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
-              tick={{ fontSize: 12, fill: '#64748b' }}
+              tick={{ fontSize: 12, fill: '#4f5b82' }}
               axisLine={false}
               tickLine={false}
               tickFormatter={formatValue}

@@ -60,7 +60,7 @@ export function Modal({
       {/* Backdrop */}
       <div
         ref={overlayRef}
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-slate-950/60"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -68,20 +68,20 @@ export function Modal({
       {/* Panel */}
       <div
         className={cn(
-          'relative z-10 w-full bg-white rounded-xl shadow-xl border border-slate-200',
+          'relative z-10 w-full bg-white rounded-xl shadow-modal border border-slate-200 animate-scale-in',
           sizeMap[size],
           className
         )}
       >
         {/* Header */}
         {(title || description) && (
-          <div className="px-6 pt-5 pb-4 border-b border-slate-100">
+          <div className="px-6 pt-5 pb-4 border-b border-slate-200">
             <div className="flex items-start justify-between gap-3">
               <div>
                 {title && (
                   <h2
                     id="modal-title"
-                    className="text-base font-semibold text-slate-900 leading-tight"
+                    className="font-display text-lg font-bold text-slate-900 leading-tight"
                   >
                     {title}
                   </h2>
@@ -92,7 +92,7 @@ export function Modal({
               </div>
               <button
                 onClick={onClose}
-                className="flex-shrink-0 p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                className="flex-shrink-0 p-1 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />

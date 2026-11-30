@@ -5,76 +5,62 @@ import { forwardRef } from 'react'
 
 const buttonVariants = cva(
   [
-    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold',
-    'transition-all duration-200 select-none',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500',
+    'inline-flex items-center justify-center gap-2 rounded-lg font-semibold',
+    'transition-[background-color,box-shadow,transform,color,border-color] duration-200 select-none',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600',
     'disabled:opacity-50 disabled:pointer-events-none',
-    'active:scale-[0.97]',
+    'active:translate-y-px',
   ].join(' '),
   {
     variants: {
       variant: {
-        // ── Primary ─────────────────────────────────────────────────────
+        // Primary action: signal orange with ink text
         default: [
-          'bg-gradient-to-b from-indigo-500 to-indigo-700 text-white',
-          'shadow-md shadow-indigo-200',
-          'hover:from-indigo-600 hover:to-indigo-800 hover:shadow-lg hover:shadow-indigo-200',
-          'border border-indigo-700/30',
+          'bg-purple-500 text-slate-950',
+          'shadow-[0_6px_14px_-4px_rgb(228_83_10/0.55)]',
+          'hover:bg-purple-400 hover:shadow-[0_10px_20px_-6px_rgb(228_83_10/0.6)]',
         ].join(' '),
 
-        // ── Secondary ───────────────────────────────────────────────────
         secondary: [
-          'bg-slate-100 text-slate-700',
-          'border border-slate-200',
-          'hover:bg-slate-200 hover:text-slate-900',
+          'bg-indigo-50 text-indigo-800',
+          'border border-indigo-100',
+          'hover:bg-indigo-100',
         ].join(' '),
 
-        // ── Outline ─────────────────────────────────────────────────────
         outline: [
-          'bg-white text-indigo-600',
-          'border-2 border-indigo-200',
-          'hover:bg-indigo-50 hover:border-indigo-400',
-          'shadow-sm',
-        ].join(' '),
-
-        // ── Ghost ───────────────────────────────────────────────────────
-        ghost: [
-          'text-indigo-600 bg-transparent',
+          'bg-white text-indigo-700',
+          'border-2 border-indigo-600',
           'hover:bg-indigo-50',
         ].join(' '),
 
-        // ── Ghost Neutral ───────────────────────────────────────────────
+        ghost: [
+          'text-indigo-700 bg-transparent',
+          'hover:bg-indigo-50',
+        ].join(' '),
+
         'ghost-neutral': [
           'text-slate-600 bg-transparent',
           'hover:bg-slate-100 hover:text-slate-900',
         ].join(' '),
 
-        // ── Destructive ─────────────────────────────────────────────────
         destructive: [
-          'bg-gradient-to-b from-red-500 to-red-700 text-white',
-          'shadow-md shadow-red-200',
-          'hover:from-red-600 hover:to-red-800',
-          'border border-red-700/30',
+          'bg-red-600 text-white',
+          'shadow-[0_6px_14px_-4px_rgb(185_28_28/0.45)]',
+          'hover:bg-red-700',
         ].join(' '),
 
-        // ── Success ─────────────────────────────────────────────────────
         success: [
-          'bg-gradient-to-b from-emerald-500 to-emerald-700 text-white',
-          'shadow-md shadow-emerald-200',
-          'hover:from-emerald-600 hover:to-emerald-800',
-          'border border-emerald-700/30',
+          'bg-emerald-700 text-white',
+          'shadow-[0_6px_14px_-4px_rgb(4_120_87/0.45)]',
+          'hover:bg-emerald-800',
         ].join(' '),
 
-        // ── Warning ─────────────────────────────────────────────────────
         warning: [
-          'bg-gradient-to-b from-amber-400 to-amber-600 text-white',
-          'shadow-md shadow-amber-200',
-          'hover:from-amber-500 hover:to-amber-700',
-          'border border-amber-600/30',
+          'bg-amber-400 text-slate-950',
+          'hover:bg-amber-300',
         ].join(' '),
 
-        // ── Link ────────────────────────────────────────────────────────
-        link: 'text-indigo-600 underline-offset-4 hover:underline p-0 h-auto',
+        link: 'text-indigo-700 underline-offset-4 hover:underline p-0 h-auto',
       },
       size: {
         xs:   'h-7  px-2.5 text-xs  gap-1',

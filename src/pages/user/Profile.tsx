@@ -29,7 +29,7 @@ function Toast({ toast, onDismiss }: { toast: ToastState; onDismiss: () => void 
       {toast.type === 'success' ? (
         <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0" />
       ) : (
-        <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+        <AlertCircle className="w-4 h-4 text-red-700 flex-shrink-0" />
       )}
       <span>{toast.message}</span>
       <button

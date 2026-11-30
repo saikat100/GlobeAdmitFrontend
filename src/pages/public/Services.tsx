@@ -93,7 +93,7 @@ function Pagination({
             onClick={() => onPage(p as number)}
             className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
               p === page
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-indigo-700 text-white'
                 : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >
@@ -232,7 +232,7 @@ export default function Services() {
       {/* Page Header */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1">All Services</h1>
+          <h1 className="display-cond text-5xl sm:text-6xl text-slate-950 mb-2">All Services</h1>
           <p className="text-slate-500">
             {servicesLoading ? 'Loading...' : `${meta.total} services available`}
           </p>

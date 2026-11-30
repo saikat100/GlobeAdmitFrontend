@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   User,
   LogOut,
-  Zap,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/utils'
@@ -59,13 +58,15 @@ export default function Navbar() {
       .slice(0, 2)
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-indigo-700 text-white border-b border-indigo-800 on-ground">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-[68px]">
 
           {/* Logo */}
-          <Link to="/" className="flex items-center flex-shrink-0">
-            <img src={logo} alt="GlobeAdmit" className="h-10 w-auto" />
+          <Link to="/" className="tag-wrap is-flat flex items-center flex-shrink-0">
+            <span className="tag tag-flat flex items-center px-3 py-1.5 rounded-sm">
+              <img src={logo} alt="GlobeAdmit" className="h-8 w-auto" />
+            </span>
           </Link>
 
           {/* Desktop nav links */}
@@ -77,10 +78,10 @@ export default function Navbar() {
                 end={link.href === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-150',
+                    'px-4 py-2 rounded-lg text-sm font-semibold transition-colors duration-150',
                     isActive
-                      ? 'text-indigo-600 bg-indigo-50 shadow-sm'
-                      : 'text-slate-600 hover:text-indigo-600 hover:bg-slate-50'
+                      ? 'bg-white text-indigo-800'
+                      : 'text-indigo-100 hover:text-white hover:bg-indigo-600'
                   )
                 }
               >
@@ -95,12 +96,12 @@ export default function Navbar() {
               <>
                 {/* Notification bell */}
                 <button
-                  className="relative p-2.5 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-slate-100 transition-colors"
+                  className="relative p-2.5 rounded-lg text-indigo-100 hover:text-white hover:bg-indigo-600 transition-colors"
                   aria-label="Notifications"
                 >
                   <Bell className="w-5 h-5" />
                   {(user.unreadNotifications ?? 0) > 0 && (
-                    <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center font-bold leading-none">
+                    <span className="absolute top-1 right-1 w-4 h-4 bg-purple-500 text-slate-950 text-[10px] rounded-full flex items-center justify-center font-bold leading-none">
                       {user.unreadNotifications! > 9 ? '9+' : user.unreadNotifications}
                     </span>
                   )}
@@ -110,9 +111,9 @@ export default function Navbar() {
                 <div className="relative" ref={dropdownRef}>
                   <button
                     onClick={() => setDropdownOpen((v) => !v)}
-                    className="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition-colors border border-transparent hover:border-slate-200"
+                    className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-indigo-600 transition-colors"
                   >
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center text-white text-xs font-bold ring-2 ring-indigo-100">
+                    <div className="w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center text-slate-950 text-xs font-bold ring-2 ring-white/40">
                       {user.avatar ? (
                         <img
                           src={user.avatar}
@@ -123,28 +124,28 @@ export default function Navbar() {
                         getInitials(user.name)
                       )}
                     </div>
-                    <span className="hidden sm:block text-sm font-semibold text-slate-700 max-w-[120px] truncate">
+                    <span className="hidden sm:block text-sm font-semibold text-white max-w-[120px] truncate">
                       {user.name}
                     </span>
                     <ChevronDown
                       className={cn(
-                        'hidden sm:block w-4 h-4 text-slate-400 transition-transform duration-200',
+                        'hidden sm:block w-4 h-4 text-indigo-200 transition-transform duration-200',
                         dropdownOpen && 'rotate-180'
                       )}
                     />
                   </button>
 
                   {dropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl shadow-slate-200/80 border border-slate-200/80 py-1.5 z-50 animate-scale-in">
-                      <div className="px-4 py-3 border-b border-slate-100">
-                        <p className="text-sm font-bold text-slate-800 truncate">{user.name}</p>
-                        <p className="text-xs text-slate-500 truncate mt-0.5">{user.email}</p>
+                    <div className="absolute right-0 mt-2 w-56 bg-white text-slate-900 rounded-xl shadow-elevated border border-slate-200 py-1.5 z-50 animate-scale-in">
+                      <div className="px-4 py-3 border-b border-slate-200">
+                        <p className="text-sm font-bold text-slate-900 truncate">{user.name}</p>
+                        <p className="text-xs text-slate-600 truncate mt-0.5">{user.email}</p>
                       </div>
                       <div className="py-1">
                         <Link
                           to={getDashboardPath(user.role)}
                           onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors rounded-lg mx-1"
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition-colors rounded-lg mx-1"
                         >
                           <LayoutDashboard className="w-4 h-4" />
                           Dashboard
@@ -152,16 +153,16 @@ export default function Navbar() {
                         <Link
                           to={`${getDashboardPath(user.role)}/profile`}
                           onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition-colors rounded-lg mx-1"
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition-colors rounded-lg mx-1"
                         >
                           <User className="w-4 h-4" />
                           Profile
                         </Link>
                       </div>
-                      <div className="border-t border-slate-100 pt-1">
+                      <div className="border-t border-slate-200 pt-1">
                         <button
                           onClick={handleLogout}
-                          className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors rounded-lg mx-1 font-medium"
+                          className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-red-700 hover:bg-red-50 transition-colors rounded-lg mx-1 font-medium"
                           style={{ width: 'calc(100% - 8px)' }}
                         >
                           <LogOut className="w-4 h-4" />
@@ -176,15 +177,14 @@ export default function Navbar() {
               <div className="hidden md:flex items-center gap-2.5">
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-indigo-600 hover:bg-slate-50 rounded-xl transition-all"
+                  className="px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600 rounded-lg transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center justify-center gap-1.5 px-5 py-2 text-sm font-bold text-white bg-gradient-to-b from-indigo-500 to-indigo-700 rounded-xl shadow-md shadow-indigo-200/80 hover:from-indigo-600 hover:to-indigo-800 hover:shadow-lg active:scale-[0.97] transition-all duration-200 border border-indigo-600/20"
+                  className="inline-flex items-center justify-center gap-1.5 px-5 py-2 text-sm font-bold text-slate-950 bg-purple-500 rounded-lg shadow-[0_6px_14px_-4px_rgb(5_14_64/0.5)] hover:bg-purple-400 active:translate-y-px transition-colors duration-200"
                 >
-                  <Zap className="w-3.5 h-3.5" />
                   Get Started
                 </Link>
               </div>
@@ -192,7 +192,7 @@ export default function Navbar() {
 
             {/* Mobile hamburger */}
             <button
-              className="md:hidden p-2.5 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition-colors"
+              className="md:hidden p-2.5 rounded-lg text-white hover:bg-indigo-600 transition-colors"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle menu"
             >
@@ -204,7 +204,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white/98 backdrop-blur-md shadow-lg">
+        <div className="md:hidden border-t border-indigo-600 bg-indigo-700 shadow-elevated">
           <nav className="px-4 py-3 space-y-0.5">
             {navLinks.map((link) => (
               <NavLink
@@ -214,10 +214,10 @@ export default function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'block px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors',
+                    'block px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors',
                     isActive
-                      ? 'text-indigo-600 bg-indigo-50'
-                      : 'text-slate-600 hover:text-indigo-600 hover:bg-slate-50'
+                      ? 'bg-white text-indigo-800'
+                      : 'text-indigo-100 hover:text-white hover:bg-indigo-600'
                   )
                 }
               >
@@ -226,18 +226,18 @@ export default function Navbar() {
             ))}
           </nav>
           {!isAuthenticated && (
-            <div className="px-4 py-3 border-t border-slate-100 flex flex-col gap-2">
+            <div className="px-4 py-3 border-t border-indigo-600 flex flex-col gap-2">
               <Link
                 to="/login"
                 onClick={() => setMobileOpen(false)}
-                className="block w-full text-center px-4 py-3 text-sm font-semibold text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors"
+                className="block w-full text-center px-4 py-3 text-sm font-semibold text-white border-2 border-white/60 rounded-lg hover:bg-indigo-600 transition-colors"
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
                 onClick={() => setMobileOpen(false)}
-                className="block w-full text-center px-4 py-3 text-sm font-bold text-white bg-gradient-to-b from-indigo-500 to-indigo-700 rounded-xl shadow-md shadow-indigo-200 hover:from-indigo-600 hover:to-indigo-800 active:scale-[0.97] transition-all border border-indigo-700/20"
+                className="block w-full text-center px-4 py-3 text-sm font-bold text-slate-950 bg-purple-500 rounded-lg hover:bg-purple-400 transition-colors"
               >
                 Get Started
               </Link>

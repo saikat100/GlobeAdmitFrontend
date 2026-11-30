@@ -90,7 +90,7 @@ function ReviewItem({ review }: { review: Review }) {
   return (
     <div className="border-b border-slate-100 last:border-0 py-5">
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+        <div className="w-10 h-10 rounded-full bg-indigo-700 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
           {review.user?.avatar ? (
             <img src={review.user.avatar} alt={review.user.name} className="w-full h-full object-cover rounded-full" />
           ) : initials}
@@ -190,10 +190,10 @@ export default function AgencyProfile() {
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-indigo-500 via-purple-500 to-indigo-700" />
+          <div className="w-full h-full bg-indigo-700" />
         )}
         {/* Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+        <div className="absolute inset-0 bg-slate-950/10" />
       </div>
 
       {/* Profile Header */}
@@ -201,7 +201,7 @@ export default function AgencyProfile() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4 -mt-14 pb-6">
             {/* Logo overlapping cover */}
-            <div className="w-28 h-28 rounded-2xl border-4 border-white shadow-lg overflow-hidden flex items-center justify-center bg-indigo-600 flex-shrink-0">
+            <div className="w-28 h-28 rounded-lg border-4 border-white shadow-elevated overflow-hidden flex items-center justify-center bg-indigo-700 flex-shrink-0">
               {agency.logo ? (
                 <img src={agency.logo} alt={agency.name} className="w-full h-full object-cover" />
               ) : (
@@ -213,7 +213,7 @@ export default function AgencyProfile() {
 
             <div className="flex-1 min-w-0 sm:pb-2">
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                <h1 className="text-2xl md:text-3xl font-bold text-slate-900 truncate">{agency.name}</h1>
+                <h1 className="display-cond text-4xl sm:text-5xl text-slate-950 truncate">{agency.name}</h1>
                 {agency.isVerified && (
                   <div className="flex items-center gap-1 bg-indigo-50 text-indigo-700 rounded-full px-2.5 py-0.5 text-xs font-semibold">
                     <BadgeCheck className="w-3.5 h-3.5" />

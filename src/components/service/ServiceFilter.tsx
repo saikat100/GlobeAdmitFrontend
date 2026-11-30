@@ -44,7 +44,7 @@ export function ServiceFilter({ filters, onChange, onReset, categories }: Servic
     <div className="flex flex-col gap-6">
       {/* Categories */}
       <div>
-        <h4 className="text-sm font-semibold text-slate-800 mb-3">Category</h4>
+        <h4 className="font-display text-sm font-bold text-slate-900 mb-3">Category</h4>
         <div className="flex flex-col gap-2">
           <label className="flex items-center gap-2 cursor-pointer group">
             <input
@@ -73,50 +73,50 @@ export function ServiceFilter({ filters, onChange, onReset, categories }: Servic
                 {cat.name}
               </span>
               {cat._count !== undefined && (
-                <span className="text-xs text-slate-400 ml-auto">{cat._count.services}</span>
+                <span className="text-xs text-slate-600 ml-auto tabular">{cat._count.services}</span>
               )}
             </label>
           ))}
         </div>
       </div>
 
-      <hr className="border-slate-100" />
+      <hr className="border-slate-200" />
 
       {/* Price Range */}
       <div>
-        <h4 className="text-sm font-semibold text-slate-800 mb-3">Price Range</h4>
+        <h4 className="font-display text-sm font-bold text-slate-900 mb-3">Price Range</h4>
         <div className="flex items-center gap-2">
           <div className="flex-1">
-            <label className="text-xs text-slate-500 mb-1 block">Min</label>
+            <label className="text-xs text-slate-600 mb-1 block">Min</label>
             <input
               type="number"
               min={0}
               placeholder="0"
               value={filters.minPrice ?? ''}
               onChange={(e) => handleChange('minPrice', e.target.value || undefined)}
-              className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
             />
           </div>
           <span className="text-slate-400 mt-5">–</span>
           <div className="flex-1">
-            <label className="text-xs text-slate-500 mb-1 block">Max</label>
+            <label className="text-xs text-slate-600 mb-1 block">Max</label>
             <input
               type="number"
               min={0}
               placeholder="Any"
               value={filters.maxPrice ?? ''}
               onChange={(e) => handleChange('maxPrice', e.target.value || undefined)}
-              className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
             />
           </div>
         </div>
       </div>
 
-      <hr className="border-slate-100" />
+      <hr className="border-slate-200" />
 
       {/* Min Rating */}
       <div>
-        <h4 className="text-sm font-semibold text-slate-800 mb-3">Minimum Rating</h4>
+        <h4 className="font-display text-sm font-bold text-slate-900 mb-3">Minimum Rating</h4>
         <div className="flex items-center gap-1">
           {[1, 2, 3, 4, 5].map((star) => {
             const selected = Number(filters.rating ?? 0) >= star
@@ -145,20 +145,20 @@ export function ServiceFilter({ filters, onChange, onReset, categories }: Servic
             )
           })}
           {filters.rating && (
-            <span className="text-xs text-slate-500 ml-1">& up</span>
+            <span className="text-xs text-slate-600 ml-1">& up</span>
           )}
         </div>
       </div>
 
-      <hr className="border-slate-100" />
+      <hr className="border-slate-200" />
 
       {/* Sort By */}
       <div>
-        <h4 className="text-sm font-semibold text-slate-800 mb-3">Sort By</h4>
+        <h4 className="font-display text-sm font-bold text-slate-900 mb-3">Sort By</h4>
         <select
           value={filters.sortBy ?? 'latest'}
           onChange={(e) => handleChange('sortBy', e.target.value)}
-          className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
         >
           {SORT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -196,7 +196,7 @@ export function ServiceFilter({ filters, onChange, onReset, categories }: Servic
         >
           {mobileOpen ? 'Hide Filters' : 'Show Filters'}
           {hasActiveFilters && (
-            <span className="ml-1 w-2 h-2 rounded-full bg-indigo-500 inline-block" />
+            <span className="ml-1 w-2 h-2 rounded-full bg-purple-500 inline-block" />
           )}
         </Button>
       </div>
@@ -212,10 +212,10 @@ export function ServiceFilter({ filters, onChange, onReset, categories }: Servic
       </div>
 
       {/* Desktop sidebar panel */}
-      <aside className="hidden lg:block bg-white border border-slate-200 rounded-xl p-5 sticky top-4">
+      <aside className="hidden lg:block bg-white border border-slate-200 rounded-xl p-5 shadow-card sticky top-4">
         <div className="flex items-center justify-between mb-5">
-          <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-indigo-500" />
+          <h3 className="font-display text-base font-bold text-slate-900 flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
             Filters
           </h3>
           {hasActiveFilters && (

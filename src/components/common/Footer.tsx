@@ -49,23 +49,23 @@ export default function Footer() {
   const categories = Array.isArray(categoriesData) ? categoriesData : []
 
   return (
-    <footer className="bg-slate-900 text-slate-300">
+    <footer className="bg-indigo-950 text-indigo-100 on-ground">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
         {/* Top grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-700">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10 pb-12 border-b border-indigo-800">
           {/* Brand column */}
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
-            <Link to="/" className="inline-flex items-center bg-white rounded-lg px-3 py-1.5 mb-3 shadow-sm">
+            <Link to="/" className="tag-wrap is-flat inline-block mb-4"><span className="tag tag-flat inline-flex items-center px-3 py-1.5 rounded-sm">
               <img src={logo} alt="GlobeAdmit" className="h-8 w-auto" />
-            </Link>
-            <p className="text-sm text-slate-400 leading-relaxed max-w-[220px]">
+            </span></Link>
+            <p className="text-sm text-indigo-200 leading-relaxed max-w-[220px]">
               Your trusted marketplace for every step of studying abroad.
             </p>
           </div>
 
           {/* Services */}
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">
+            <h3 className="font-display text-sm font-bold text-white uppercase tracking-wider mb-4">
               Services
             </h3>
             <ul className="space-y-2.5">
@@ -73,7 +73,7 @@ export default function Footer() {
                 <li key={cat.id}>
                   <Link
                     to={`/services?categoryId=${cat.id}`}
-                    className="text-sm text-slate-400 hover:text-indigo-400 transition-colors"
+                    className="text-sm text-indigo-200 hover:text-white underline-offset-4 hover:underline transition-colors"
                   >
                     {cat.name}
                   </Link>
@@ -84,7 +84,7 @@ export default function Footer() {
 
           {/* Company */}
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">
+            <h3 className="font-display text-sm font-bold text-white uppercase tracking-wider mb-4">
               Company
             </h3>
             <ul className="space-y-2.5">
@@ -92,7 +92,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     to={link.href}
-                    className="text-sm text-slate-400 hover:text-indigo-400 transition-colors"
+                    className="text-sm text-indigo-200 hover:text-white underline-offset-4 hover:underline transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -103,7 +103,7 @@ export default function Footer() {
 
           {/* Support */}
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">
+            <h3 className="font-display text-sm font-bold text-white uppercase tracking-wider mb-4">
               Support
             </h3>
             <ul className="space-y-2.5">
@@ -111,7 +111,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     to={link.href}
-                    className="text-sm text-slate-400 hover:text-indigo-400 transition-colors"
+                    className="text-sm text-indigo-200 hover:text-white underline-offset-4 hover:underline transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -119,7 +119,7 @@ export default function Footer() {
               ))}
             </ul>
 
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4 mt-8">
+            <h3 className="font-display text-sm font-bold text-white uppercase tracking-wider mb-4 mt-8">
               Legal
             </h3>
             <ul className="space-y-2.5">
@@ -127,7 +127,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     to={link.href}
-                    className="text-sm text-slate-400 hover:text-indigo-400 transition-colors"
+                    className="text-sm text-indigo-200 hover:text-white underline-offset-4 hover:underline transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -139,15 +139,15 @@ export default function Footer() {
 
         {/* Bottom row */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-slate-500 order-2 sm:order-1">
-            &copy; 2024 GlobeAdmit. All rights reserved.
+          <p className="text-sm text-indigo-200 order-2 sm:order-1">
+            &copy; {new Date().getFullYear()} GlobeAdmit. All rights reserved.
           </p>
           <div className="flex items-center gap-3 order-1 sm:order-2">
             <a
               href="https://linkedin.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-indigo-600 hover:text-white transition-all"
+              className="w-9 h-9 rounded-lg bg-indigo-800 flex items-center justify-center text-indigo-100 hover:bg-purple-500 hover:text-slate-950 transition-colors"
               aria-label="LinkedIn"
             >
               <LinkedInIcon className="w-4 h-4" />
@@ -156,7 +156,7 @@ export default function Footer() {
               href="https://twitter.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-indigo-600 hover:text-white transition-all"
+              className="w-9 h-9 rounded-lg bg-indigo-800 flex items-center justify-center text-indigo-100 hover:bg-purple-500 hover:text-slate-950 transition-colors"
               aria-label="Twitter"
             >
               <TwitterXIcon className="w-4 h-4" />
@@ -165,7 +165,7 @@ export default function Footer() {
               href="https://facebook.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-indigo-600 hover:text-white transition-all"
+              className="w-9 h-9 rounded-lg bg-indigo-800 flex items-center justify-center text-indigo-100 hover:bg-purple-500 hover:text-slate-950 transition-colors"
               aria-label="Facebook"
             >
               <FacebookIcon className="w-4 h-4" />

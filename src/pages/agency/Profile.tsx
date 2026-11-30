@@ -44,7 +44,7 @@ function Toast({ toast, onDismiss }: { toast: ToastState; onDismiss: () => void 
       {toast.type === 'success' ? (
         <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0" />
       ) : (
-        <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+        <AlertCircle className="w-4 h-4 text-red-700 flex-shrink-0" />
       )}
       <span className="flex-1">{toast.message}</span>
       <button onClick={onDismiss} className="ml-2 opacity-60 hover:opacity-100 transition-opacity">
@@ -148,7 +148,7 @@ function ImageUpload({
         <button
           type="button"
           onClick={() => { setPreview(undefined); onChange('') }}
-          className="text-xs text-red-500 hover:text-red-600 font-medium"
+          className="text-xs text-red-700 hover:text-red-700 font-medium"
         >
           Remove
         </button>

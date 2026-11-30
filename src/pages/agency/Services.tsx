@@ -180,7 +180,7 @@ export default function AgencyServices() {
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="text-red-500 hover:bg-red-50 hover:text-red-600"
+                            className="text-red-700 hover:bg-red-50 hover:text-red-700"
                             onClick={() => setDeleteTarget(service)}
                             leftIcon={<Trash2 className="w-3.5 h-3.5" />}
                           >

@@ -163,7 +163,7 @@ function BlogFormModal({ open, onClose, onSaved, editBlog }: BlogFormModalProps)
             <option value={'ARCHIVED'}>Archived</option>
           </select>
           {errors.status && (
-            <p className="mt-1 text-xs text-red-500">{errors.status.message}</p>
+            <p className="mt-1 text-xs text-red-700">{errors.status.message}</p>
           )}
         </div>
 
@@ -347,8 +347,8 @@ export default function AdminBlogs() {
                             size="sm"
                             variant="ghost"
                             onClick={() => setDeleteTarget(blog)}
-                            leftIcon={<Trash2 className="w-3.5 h-3.5 text-red-500" />}
-                            className="text-red-600 hover:bg-red-50"
+                            leftIcon={<Trash2 className="w-3.5 h-3.5 text-red-700" />}
+                            className="text-red-700 hover:bg-red-50"
                           >
                             Delete
                           </Button>

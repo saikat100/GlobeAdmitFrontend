@@ -62,6 +62,7 @@ export default function UserLayout() {
       <Sidebar
         items={sidebarItems}
         title="GlobeAdmit"
+        dark
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
       />
@@ -69,7 +70,7 @@ export default function UserLayout() {
       {/* Main area — offset for desktop sidebar */}
       <div className="lg:pl-64 flex flex-col min-h-screen">
         {/* Top header */}
-        <header className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-slate-100 h-16 flex items-center gap-4 px-4 sm:px-6 shadow-sm">
+        <header className="sticky top-0 z-10 bg-white border-b border-slate-200 h-16 flex items-center gap-4 px-4 sm:px-6">
           {/* Hamburger (mobile) */}
           <button
             className="lg:hidden p-2 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
@@ -80,7 +81,7 @@ export default function UserLayout() {
           </button>
 
           {/* Breadcrumb */}
-          <nav className="flex-1 hidden sm:flex items-center gap-1.5 text-sm text-slate-500">
+          <nav className="flex-1 hidden sm:flex items-center gap-1.5 text-sm text-slate-600">
             {breadcrumbs.map((crumb, idx) => (
               <span key={idx} className="flex items-center gap-1.5">
                 {idx > 0 && <span className="text-slate-300">/</span>}
@@ -101,7 +102,7 @@ export default function UserLayout() {
             {/* Notification bell */}
             <button className="relative p-2 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors">
               <Bell size={20} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-purple-500" />
             </button>
 
             {/* User dropdown */}
@@ -110,7 +111,7 @@ export default function UserLayout() {
                 className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
                 onClick={() => setDropdownOpen((o) => !o)}
               >
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-700 text-white text-xs font-semibold">
                   {initials}
                 </span>
                 <span className="hidden sm:block text-sm font-medium text-slate-700 max-w-[120px] truncate">
@@ -120,7 +121,7 @@ export default function UserLayout() {
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-44 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-50">
+                <div className="absolute right-0 mt-2 w-44 bg-white border border-slate-200 rounded-xl shadow-elevated py-1 z-50">
                   <Link
                     to="/dashboard/profile"
                     className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
@@ -129,9 +130,9 @@ export default function UserLayout() {
                     <User size={16} />
                     Profile
                   </Link>
-                  <hr className="my-1 border-slate-100" />
+                  <hr className="my-1 border-slate-200" />
                   <button
-                    className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                    className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-700 hover:bg-red-50"
                     onClick={() => { setDropdownOpen(false); logout() }}
                   >
                     <LogOut size={16} />

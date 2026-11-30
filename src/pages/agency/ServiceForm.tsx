@@ -79,7 +79,7 @@ function Select({ label, error, value, onChange, options, placeholder, disabled 
           </option>
         ))}
       </select>
-      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+      {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
     </div>
   )
 }
@@ -157,7 +157,7 @@ function ThumbnailUpload({
             onChange('')
             if (fileRef.current) fileRef.current.value = ''
           }}
-          className="text-xs text-red-500 hover:text-red-600 font-medium"
+          className="text-xs text-red-700 hover:text-red-700 font-medium"
         >
           Remove thumbnail
         </button>
@@ -210,7 +210,7 @@ function DynamicList({
               <button
                 type="button"
                 onClick={() => fieldArray.remove(index)}
-                className="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                className="p-2 rounded-lg text-slate-400 hover:text-red-700 hover:bg-red-50 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

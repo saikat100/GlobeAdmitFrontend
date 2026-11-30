@@ -84,7 +84,7 @@ function ReplyForm({
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="text-xs text-red-700">{error}</p>}
       <div className="flex justify-end gap-2">
         <Button
           size="sm"

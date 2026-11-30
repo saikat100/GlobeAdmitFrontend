@@ -214,7 +214,7 @@ export default function Documents() {
           )}
 
           {uploadError && (
-            <p className="text-sm text-red-500">{uploadError}</p>
+            <p className="text-sm text-red-700">{uploadError}</p>
           )}
         </CardBody>
       </Card>
@@ -295,7 +295,7 @@ export default function Documents() {
                         <button
                           onClick={() => handleDelete(doc)}
                           disabled={deletingId === doc.id}
-                          className="p-1.5 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors disabled:opacity-50"
+                          className="p-1.5 rounded-md text-slate-400 hover:text-red-700 hover:bg-red-50 transition-colors disabled:opacity-50"
                           aria-label="Delete document"
                         >
                           {deletingId === doc.id ? (

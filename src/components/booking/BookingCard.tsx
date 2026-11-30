@@ -16,29 +16,29 @@ export function BookingCard({ booking, onCancel, onView }: BookingCardProps) {
     booking
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-start gap-4">
+    <div className="bg-white rounded-xl border border-slate-200 shadow-card p-5 flex flex-col sm:flex-row sm:items-start gap-4">
       {/* Left section */}
       <div className="flex-1 min-w-0 flex flex-col gap-2">
         {/* Service title */}
-        <p className="text-base font-semibold text-slate-900 leading-tight truncate">
+        <p className="font-display font-display text-xl font-bold text-slate-900 tabular leading-tight truncate">
           {service?.title ?? 'Unknown Service'}
         </p>
 
         {/* Agency name */}
-        <div className="flex items-center gap-1.5 text-sm text-slate-500">
+        <div className="flex items-center gap-1.5 text-sm text-slate-600">
           <Building2 className="w-3.5 h-3.5 flex-shrink-0" />
           <span className="truncate">{agency?.name ?? 'Unknown Agency'}</span>
         </div>
 
         {/* Booking number */}
-        <div className="flex items-center gap-1.5 text-sm text-slate-400">
+        <div className="flex items-center gap-1.5 text-sm text-slate-600">
           <Hash className="w-3.5 h-3.5 flex-shrink-0" />
-          <span className="font-mono tracking-wide">{bookingNumber}</span>
+          <span className="font-code">{bookingNumber}</span>
         </div>
 
         {/* Date */}
         {scheduledDate && (
-          <div className="flex items-center gap-1.5 text-sm text-slate-500">
+          <div className="flex items-center gap-1.5 text-sm text-slate-600">
             <Calendar className="w-3.5 h-3.5 flex-shrink-0" />
             <span>{formatDate(scheduledDate)}</span>
           </div>
@@ -51,7 +51,7 @@ export function BookingCard({ booking, onCancel, onView }: BookingCardProps) {
         <StatusBadge status={status} />
 
         {/* Amount */}
-        <p className="text-lg font-bold text-slate-900">
+        <p className="font-display text-xl font-bold text-slate-900 tabular">
           {formatCurrency(totalAmount, currency)}
         </p>
 
@@ -62,7 +62,7 @@ export function BookingCard({ booking, onCancel, onView }: BookingCardProps) {
               variant="ghost"
               size="sm"
               onClick={() => onCancel(id)}
-              className="text-red-500 hover:text-red-600 hover:bg-red-50"
+              className="text-red-700 hover:text-red-700 hover:bg-red-50"
               leftIcon={<XCircle className="w-3.5 h-3.5" />}
             >
               Cancel

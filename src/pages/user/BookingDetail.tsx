@@ -102,7 +102,7 @@ function StatusTimeline({ status }: { status: BookingStatus }) {
       </div>
 
       {isCancelled && (
-        <div className="mt-3 flex items-center gap-2 text-red-500 text-xs font-medium">
+        <div className="mt-3 flex items-center gap-2 text-red-700 text-xs font-medium">
           <div className="w-2 h-2 rounded-full bg-red-500" />
           This booking was cancelled
         </div>

@@ -78,7 +78,7 @@ export default function BlogDetail() {
           {/* Article */}
           <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
             {/* Title */}
-            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 leading-tight">
+            <h1 className="display-cond text-5xl sm:text-6xl text-slate-950">
               {blog.title}
             </h1>
 

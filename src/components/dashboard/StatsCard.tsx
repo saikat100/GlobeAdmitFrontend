@@ -13,55 +13,14 @@ interface StatsCardProps {
   description?: string
 }
 
-const colorMap: Record<ColorScheme, {
-  card: string
-  iconWrap: string
-  icon: string
-  value: string
-  title: string
-}> = {
-  indigo: {
-    card: 'bg-gradient-to-br from-indigo-50 to-white border-indigo-100',
-    iconWrap: 'bg-indigo-600 shadow-lg shadow-indigo-200',
-    icon: 'text-white',
-    value: 'text-indigo-900',
-    title: 'text-indigo-600',
-  },
-  emerald: {
-    card: 'bg-gradient-to-br from-emerald-50 to-white border-emerald-100',
-    iconWrap: 'bg-emerald-600 shadow-lg shadow-emerald-200',
-    icon: 'text-white',
-    value: 'text-emerald-900',
-    title: 'text-emerald-600',
-  },
-  amber: {
-    card: 'bg-gradient-to-br from-amber-50 to-white border-amber-100',
-    iconWrap: 'bg-amber-500 shadow-lg shadow-amber-200',
-    icon: 'text-white',
-    value: 'text-amber-900',
-    title: 'text-amber-600',
-  },
-  red: {
-    card: 'bg-gradient-to-br from-red-50 to-white border-red-100',
-    iconWrap: 'bg-red-500 shadow-lg shadow-red-200',
-    icon: 'text-white',
-    value: 'text-red-900',
-    title: 'text-red-600',
-  },
-  cyan: {
-    card: 'bg-gradient-to-br from-cyan-50 to-white border-cyan-100',
-    iconWrap: 'bg-cyan-600 shadow-lg shadow-cyan-200',
-    icon: 'text-white',
-    value: 'text-cyan-900',
-    title: 'text-cyan-600',
-  },
-  violet: {
-    card: 'bg-gradient-to-br from-violet-50 to-white border-violet-100',
-    iconWrap: 'bg-violet-600 shadow-lg shadow-violet-200',
-    icon: 'text-white',
-    value: 'text-violet-900',
-    title: 'text-violet-600',
-  },
+// Icon chip carries the hue; the card itself stays white so rows scan evenly.
+const chipMap: Record<ColorScheme, string> = {
+  indigo: 'bg-indigo-700 text-white',
+  emerald: 'bg-emerald-700 text-white',
+  amber: 'bg-amber-400 text-slate-950',
+  red: 'bg-red-600 text-white',
+  cyan: 'bg-sky-700 text-white',
+  violet: 'bg-purple-500 text-slate-950',
 }
 
 export function StatsCard({
@@ -73,35 +32,27 @@ export function StatsCard({
   colorScheme = 'indigo',
   description,
 }: StatsCardProps) {
-  const colors = colorMap[colorScheme]
   const TrendIcon = trend === 'up' ? TrendingUp : trend === 'down' ? TrendingDown : Minus
-  const trendColor = trend === 'up' ? 'text-emerald-600 bg-emerald-50' : trend === 'down' ? 'text-red-500 bg-red-50' : 'text-slate-400 bg-slate-50'
+  const trendColor =
+    trend === 'up' ? 'text-emerald-800 bg-emerald-50' : trend === 'down' ? 'text-red-800 bg-red-50' : 'text-slate-600 bg-slate-100'
 
   return (
-    <div className={cn(
-      'relative rounded-2xl border p-5 overflow-hidden transition-shadow hover:shadow-md',
-      colors.card
-    )}>
-      {/* Decorative circle */}
-      <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full bg-white/40 blur-xl pointer-events-none" />
-
-      <div className="relative flex items-start justify-between gap-3">
-        <div className={cn('w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0', colors.iconWrap)}>
-          <Icon className={cn('w-6 h-6', colors.icon)} />
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card transition-shadow hover:shadow-elevated">
+      <div className="flex items-start justify-between gap-3">
+        <div className={cn('flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg', chipMap[colorScheme])}>
+          <Icon className="h-5 w-5" />
         </div>
-
         {change !== undefined && (
-          <div className={cn('flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full', trendColor)}>
-            <TrendIcon className="w-3 h-3" />
-            <span>{Math.abs(change)}%</span>
+          <div className={cn('flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold', trendColor)}>
+            <TrendIcon className="h-3 w-3" />
+            <span className="tabular">{Math.abs(change)}%</span>
           </div>
         )}
       </div>
-
-      <div className="relative mt-4">
-        <p className={cn('text-xs font-semibold uppercase tracking-wide mb-1', colors.title)}>{title}</p>
-        <p className={cn('text-3xl font-bold leading-tight', colors.value)}>{value}</p>
-        {description && <p className="text-xs text-slate-500 mt-1">{description}</p>}
+      <div className="mt-4">
+        <p className="text-sm font-medium text-slate-600">{title}</p>
+        <p className="font-display mt-0.5 text-3xl font-bold leading-tight text-slate-950 tabular">{value}</p>
+        {description && <p className="mt-1 text-xs text-slate-600">{description}</p>}
       </div>
     </div>
   )

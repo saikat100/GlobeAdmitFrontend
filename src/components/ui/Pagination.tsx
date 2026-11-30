@@ -23,7 +23,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-700 hover:bg-indigo-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         aria-label="Previous page"
       >
         <ChevronLeft className="h-4 w-4" />
@@ -41,8 +41,8 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
             className={cn(
               'flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium transition-colors',
               page === currentPage
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'border border-slate-200 text-slate-700 hover:bg-slate-50'
+                ? 'bg-indigo-700 text-white font-code'
+                : 'border border-slate-300 text-slate-700 hover:bg-indigo-50'
             )}
           >
             {page}
@@ -53,7 +53,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-700 hover:bg-indigo-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         aria-label="Next page"
       >
         <ChevronRight className="h-4 w-4" />

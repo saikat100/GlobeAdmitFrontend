@@ -52,14 +52,14 @@ function DarkSidebar({
   }
 
   const content = (
-    <div className="flex flex-col h-full bg-slate-900">
+    <div className="flex flex-col h-full bg-indigo-950">
       {/* Sidebar header */}
-      <div className="flex items-center justify-between px-4 h-16 border-b border-slate-700 flex-shrink-0">
-        <Link to="/admin" className="inline-flex items-center bg-white rounded-lg px-2.5 py-1 shadow-sm">
+      <div className="flex items-center justify-between px-4 h-16 border-b border-indigo-800 flex-shrink-0">
+        <Link to="/admin" className="inline-flex items-center bg-white rounded-md px-2.5 py-1">
           <img src={logo} alt="GlobeAdmit" className="h-7 w-auto" />
         </Link>
         <button
-          className="lg:hidden p-1 rounded-md text-slate-400 hover:text-slate-200"
+          className="lg:hidden p-1 rounded-md text-indigo-200 hover:text-white"
           onClick={onClose}
           aria-label="Close sidebar"
         >
@@ -80,8 +80,8 @@ function DarkSidebar({
                   onClick={onClose}
                   className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors duration-150 ${
                     active
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                      ? 'bg-purple-500 text-slate-950 font-semibold'
+                      : 'text-indigo-200 hover:bg-indigo-800 hover:text-white'
                   }`}
                 >
                   <Icon size={20} className="flex-shrink-0" />
@@ -100,7 +100,7 @@ function DarkSidebar({
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/60 lg:hidden"
+          className="fixed inset-0 z-30 bg-slate-950/60 lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -108,7 +108,7 @@ function DarkSidebar({
 
       {/* Mobile drawer */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-in-out lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-out lg:hidden ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -152,14 +152,14 @@ export default function AdminLayout() {
     : 'AD'
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-slate-50">
       <DarkSidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
       <div className="lg:pl-64 flex flex-col min-h-screen">
         {/* Header */}
-        <header className="sticky top-0 z-10 bg-slate-900 border-b border-slate-700 h-16 flex items-center gap-4 px-4 sm:px-6">
+        <header className="sticky top-0 z-10 bg-indigo-950 border-b border-indigo-800 h-16 flex items-center gap-4 px-4 sm:px-6">
           <button
-            className="lg:hidden p-2 rounded-md text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+            className="lg:hidden p-2 rounded-md text-indigo-200 hover:bg-indigo-800 hover:text-white transition-colors"
             onClick={() => setMobileOpen(true)}
             aria-label="Open sidebar"
           >
@@ -167,12 +167,12 @@ export default function AdminLayout() {
           </button>
 
           {/* Title / breadcrumb */}
-          <div className="flex-1 hidden sm:flex items-center gap-1.5 text-sm text-slate-400">
-            <span className="text-white font-semibold text-base mr-2">Admin Panel</span>
-            {breadcrumbs.length > 0 && <span className="text-slate-600">/</span>}
+          <div className="flex-1 hidden sm:flex items-center gap-1.5 text-sm text-indigo-200">
+            <span className="font-display text-white font-semibold text-base mr-2">Admin Panel</span>
+            {breadcrumbs.length > 0 && <span className="text-indigo-400">/</span>}
             {breadcrumbs.map((crumb, idx) => (
               <span key={idx} className="flex items-center gap-1.5">
-                {idx > 0 && <span className="text-slate-600">/</span>}
+                {idx > 0 && <span className="text-indigo-400">/</span>}
                 <span
                   className={
                     idx === breadcrumbs.length - 1
@@ -187,28 +187,28 @@ export default function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-3 ml-auto">
-            <button className="relative p-2 rounded-md text-slate-400 hover:bg-slate-800 hover:text-white transition-colors">
+            <button className="relative p-2 rounded-md text-indigo-200 hover:bg-indigo-800 hover:text-white transition-colors">
               <Bell size={20} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-purple-500" />
             </button>
 
             <div ref={dropdownRef} className="relative">
               <button
-                className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-800 transition-colors"
+                className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-indigo-800 transition-colors"
                 onClick={() => setDropdownOpen((o) => !o)}
               >
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-purple-500 text-slate-950 text-xs font-semibold">
                   {initials}
                 </span>
-                <span className="hidden sm:block text-sm font-medium text-slate-200 max-w-[120px] truncate">
+                <span className="hidden sm:block text-sm font-medium text-white max-w-[120px] truncate">
                   {user?.name ?? 'Admin'}
                 </span>
-                <ChevronDown size={16} className="text-slate-400" />
+                <ChevronDown size={16} className="text-indigo-200" />
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-44 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-50">
-                  <div className="px-4 py-2 border-b border-slate-100">
+                <div className="absolute right-0 mt-2 w-44 bg-white border border-slate-200 rounded-xl shadow-elevated py-1 z-50">
+                  <div className="px-4 py-2 border-b border-slate-200">
                     <p className="text-xs text-slate-500">Signed in as</p>
                     <p className="text-sm font-medium text-slate-800 truncate">
                       {user?.email ?? ''}
@@ -224,7 +224,7 @@ export default function AdminLayout() {
                   </Link>
                   <hr className="my-1 border-slate-100" />
                   <button
-                    className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                    className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-700 hover:bg-red-50"
                     onClick={() => { setDropdownOpen(false); logout() }}
                   >
                     <LogOut size={16} />

@@ -211,7 +211,7 @@ function BannerFormModal({ open, onClose, onSaved, editBanner }: BannerFormModal
               ))}
             </select>
             {errors.position && (
-              <p className="mt-1 text-xs text-red-500">{errors.position.message}</p>
+              <p className="mt-1 text-xs text-red-700">{errors.position.message}</p>
             )}
           </div>
 
@@ -392,8 +392,8 @@ export default function AdminBanners() {
                             size="sm"
                             variant="ghost"
                             onClick={() => setDeleteTarget(banner)}
-                            leftIcon={<Trash2 className="w-3.5 h-3.5 text-red-500" />}
-                            className="text-red-600 hover:bg-red-50"
+                            leftIcon={<Trash2 className="w-3.5 h-3.5 text-red-700" />}
+                            className="text-red-700 hover:bg-red-50"
                           >
                             Delete
                           </Button>

@@ -242,7 +242,7 @@ export default function Register() {
               }`}
             />
           </div>
-          {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>}
+          {errors.name && <p className="mt-1 text-xs text-red-700">{errors.name.message}</p>}
         </div>
 
         {/* Agency Name (only for AGENCY role) */}
@@ -268,7 +268,7 @@ export default function Register() {
               />
             </div>
             {errors.agencyName && (
-              <p className="mt-1 text-xs text-red-600">{errors.agencyName.message}</p>
+              <p className="mt-1 text-xs text-red-700">{errors.agencyName.message}</p>
             )}
           </div>
         )}
@@ -295,7 +295,7 @@ export default function Register() {
               }`}
             />
           </div>
-          {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+          {errors.email && <p className="mt-1 text-xs text-red-700">{errors.email.message}</p>}
         </div>
 
         {/* Phone (optional) */}
@@ -371,7 +371,7 @@ export default function Register() {
                   <span
                     className={`font-medium ${
                       strength.score <= 2
-                        ? 'text-red-500'
+                        ? 'text-red-700'
                         : strength.score <= 3
                           ? 'text-yellow-500'
                           : 'text-green-600'
@@ -385,7 +385,7 @@ export default function Register() {
           )}
 
           {errors.password && (
-            <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>
+            <p className="mt-1 text-xs text-red-700">{errors.password.message}</p>
           )}
         </div>
 
@@ -427,7 +427,7 @@ export default function Register() {
             </button>
           </div>
           {errors.confirmPassword && (
-            <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>
+            <p className="mt-1 text-xs text-red-700">{errors.confirmPassword.message}</p>
           )}
         </div>
 
@@ -455,7 +455,7 @@ export default function Register() {
         {/* Error alert */}
         {formError && (
           <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
-            <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-red-700 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-red-700">{formError}</p>
           </div>
         )}

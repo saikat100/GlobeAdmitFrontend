@@ -71,7 +71,7 @@ function BlogCard({ post }: { post: BlogPost }) {
 
       {/* Body */}
       <div className="p-5 flex flex-col flex-1 gap-3">
-        <h2 className="text-base font-semibold text-slate-900 leading-snug line-clamp-2 group-hover:text-blue-600 transition-colors">
+        <h2 className="text-base font-semibold text-slate-900 leading-snug line-clamp-2 group-hover:text-indigo-700 transition-colors">
           {post.title}
         </h2>
 
@@ -139,7 +139,7 @@ export default function Blog() {
       {/* Header */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-3">Blog</h1>
+          <h1 className="display-cond text-5xl sm:text-6xl text-slate-950 mb-3">Blog</h1>
           <p className="text-slate-500 max-w-xl mx-auto text-base">
             Articles, guides, and updates from the GlobeAdmit team.
           </p>
