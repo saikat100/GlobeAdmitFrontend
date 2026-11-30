@@ -42,9 +42,9 @@ const SORT_API_MAP: Record<string, { sortBy?: string; sortOrder?: string }> = {
 
 const SORT_OPTIONS = [
   { value: 'latest', label: 'Latest' },
-  { value: 'price_asc', label: 'Price: Low to High' },
-  { value: 'price_desc', label: 'Price: High to Low' },
-  { value: 'rating', label: 'Highest Rated' },
+  { value: 'price_asc', label: 'Price: low to high' },
+  { value: 'price_desc', label: 'Price: high to low' },
+  { value: 'rating', label: 'Highest rated' },
 ]
 
 // ─── Component ─────────────────────────────────────────────────────────────────

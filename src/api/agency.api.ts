@@ -34,11 +34,6 @@ export const getAgencyBySlug = async (slug: string): Promise<Agency> => {
   return res.data?.data
 }
 
-export const getAgencyDashboard = async (): Promise<any> => {
-  const res = await apiClient.get('/agencies/dashboard')
-  return res.data?.data
-}
-
 export const getAgencyBookings = async (params: { page?: number; limit?: number; status?: string } = {}): Promise<PaginatedBookings> => {
   const res = await apiClient.get<PaginatedBookings>('/agencies/bookings', { params })
   return {
@@ -52,7 +47,3 @@ export const updateAgency = async (id: number, data: Partial<Agency>): Promise<A
   return res.data?.data
 }
 
-export const verifyAgency = async (id: number): Promise<Agency> => {
-  const res = await apiClient.post(`/agencies/${id}/verify`)
-  return res.data?.data
-}

@@ -1,6 +1,6 @@
 # GlobeAdmitFrontend — Context
 
-Web app for **GlobeAdmit**, a multi-vendor service marketplace. Clients (USER) browse and book services from verified agencies (AGENCY); admins (ADMIN) run the platform. This repo is the React SPA; it talks to `GlobeAdmitBackend` over REST.
+Web app for **GlobeAdmit**, a multi-vendor service marketplace. Students and guardians (USER) browse and book services from verified agencies (AGENCY); admins (ADMIN) run the platform. This repo is the React SPA; it talks to `GlobeAdmitBackend` over REST.
 
 Sibling repos (each has its own git):
 
@@ -12,7 +12,7 @@ Sibling repos (each has its own git):
 
 ## Business
 
-**GlobeAdmit** is a multi-vendor marketplace for **students going abroad to study**. Clients (USER) book services from verified agencies (AGENCY); admins (ADMIN) run the platform. Domain: globeadmit.
+**GlobeAdmit** is a multi-vendor marketplace for **students going abroad to study**. Students and guardians (USER) book services from verified agencies (AGENCY); admins (ADMIN) run the platform. Domain: globeadmit.
 
 Service categories (seeded in `GlobeAdmitBackend/prisma/seed.ts`):
 
@@ -23,7 +23,7 @@ Service categories (seeded in `GlobeAdmitBackend/prisma/seed.ts`):
 5. Immigration Consultation
 6. Health Insurance
 
-Sister business: **Dayfuna** (Airbnb-style stays & travel). The two products share the same codebase structure but are separate apps with separate databases, repos and deployments. Apartment Rental and Travel Packages belong to Dayfuna, not here.
+Sister business: **Dayfuna** (stays & travel). It is a separate product with its own apps, databases, repos and deployments; none of its vocabulary belongs in GlobeAdmit.
 
 ## Stack
 
@@ -36,7 +36,7 @@ Path alias: `@/` → `src/`.
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Vite dev server on `http://localhost:5174` (proxies `/api` → `http://localhost:8001`) |
-| `npm run build` | Production build (`vite build`; README says "TypeScript check", the script is only `vite build`) |
+| `npm run build` | Production build (`vite build` only; run `npx tsc --noEmit` separately for a type check) |
 | `npm run preview` | Preview the build |
 | `npm run lint` | ESLint |
 
@@ -61,8 +61,8 @@ src/
   index.css              # Tailwind v4 entry + theme
   api/                   # one module per backend resource (see below) + client.ts
   components/
-    ui/                  # Avatar, Badge, Button, Card, EmptyState, Input, Modal, Pagination, Skeleton, Textarea (+ index.ts)
-    common/              # Navbar, Footer, Sidebar, ConfirmDialog, ErrorBoundary, LoadingPage
+    ui/                  # Avatar, Badge, Button, Card, EmptyState, Input, Modal, Pagination, Skeleton, Textarea (import each file directly; no index.ts)
+    common/              # Navbar, Footer, Sidebar, ConfirmDialog, LoadingPage
     dashboard/           # StatsCard, StatusBadge
     charts/              # AreaChart, BookingStatusChart, RevenueChart (Recharts)
     service/             # ServiceCard, CategoryCard, ServiceFilter
@@ -92,7 +92,7 @@ src/
 - `AuthContext` exposes `user`, `isAuthenticated`, `isLoading`, `login`, `logout`, `register(name, email, password, role?, agencyName?)`, `updateUser`. On mount it calls `getMe()` if an access token exists.
 - Tokens live in `localStorage` under `accessToken` / `refreshToken` (keys must match between `AuthContext.tsx` and `api/client.ts`).
 - `api/client.ts`: Axios instance, request interceptor adds `Authorization: Bearer`, response interceptor refreshes on 401/403 (queues concurrent requests), and on refresh failure clears tokens and hard-redirects to `/login`. Errors are normalised to `{ message, status, errors? }`.
-- API modules in `src/api/`: `admin`, `agency`, `auth`, `blog`, `booking`, `category`, `chat`, `notification`, `service`, `user`. There are no dedicated `payment`, `review`, `document` or `upload` modules even though the backend has those endpoints (the mobile app has them).
+- API modules in `src/api/`: `admin`, `agency`, `auth`, `blog`, `booking`, `category`, `chat`, `document`, `service`. There are no dedicated `payment`, `review`, `notification` or `upload` modules even though the backend has those endpoints (the mobile app has them).
 
 ## Backend contract
 
@@ -100,10 +100,41 @@ Base `/api/v1`. Responses are `{ success, data, message }` style with pagination
 
 ## Deployment
 
-**No deploy workflow yet.** The copied Dayfuna `deploy.yml` was deliberately not committed (it would deploy to Dayfuna's server). Add a GlobeAdmit workflow/server script before enabling auto-deploy.
+**Check `.github/workflows/deploy.yml` before pushing to `main`.** It was copied from the Dayfuna project (its job is still named "Deploy Backend") and SSHes to a host running `/root/deploy-frontend.sh`; confirm the secrets and server point at GlobeAdmit.
 
 ## Gotchas
 
 - `types/index.ts` enums are wider than the backend's Prisma enums (`REJECTED`, `PAID`, `MOBILE_BANKING`, `PARTIALLY_REFUNDED`, `STARTING_FROM`, `PER_PERSON`, `NEGOTIABLE`); the backend will not accept those.
 - A failed login must not trigger the interceptor's hard reload (previous bug fix; `/auth/login` is excluded from refresh handling).
 - Git identity for commits/pushes is `saikat100` — no Claude attribution.
+
+## Brand & copy guide
+
+**What GlobeAdmit is.** A marketplace for students going abroad to study: students and guardians book services from verified agencies (education consultancies, visa and immigration firms, law chambers, certified translation bureaus, insurance brokers). Admins run the platform.
+
+- Tagline and hero heading: **Every step of studying abroad. One place.**
+- Settings default tagline: "Everything you need to study abroad, in one place"
+- Meta description: "Book verified agencies for student visas, university applications, legal support, document translation, immigration advice and health insurance — all in one place."
+- Tone: plain, calm, reassuring and specific; students are anxious and deadline-driven. Sentence case for UI text. Buttons name their action ("Find a service", "Upload document"). Errors name the problem and the recovery. Markets: Bangladeshi students (BDT) heading to the UK, Canada, Australia, USA, Germany, Malaysia, Japan and similar.
+
+| Use this | Never use that |
+|---|---|
+| service | listing, product, package |
+| agency | host, vendor, provider |
+| student (or guardian) | client, guest, customer |
+| booking | reservation, stay, trip |
+| documents, status | attachments, "stage" invented in copy |
+
+Never use Dayfuna vocabulary (apartment, house rental, hotel, stay, trip, travel package, host, guest, check-in/check-out, per night). Navigation says "Services" and "Agencies". Route paths and API/type names (`USER`, `AGENCY`, `/agency/clients`) stay as they are.
+
+Categories (exactly six): Visa Processing, University Application, Legal Support, Document Translation, Immigration Consultation, Health Insurance.
+
+Roles in UI labels: `USER` = Student/Guardian, `AGENCY` = Agency, `ADMIN` = Admin.
+
+Features that exist: browse and search services and agencies, book a service, upload documents per booking, chat per booking, booking status stages, reviews with agency replies, notifications, blog, admin management. Features that do NOT exist: an online payment gateway (payment status is only recorded on a booking), guaranteed visa or admission outcomes, scholarships or loans, instant refunds, 24/7 live chat. Never write invented statistics, testimonials or awards.
+
+Where copy lives: `index.html` (title, meta, og tags), `src/pages/public/Home.tsx` (hero, process), `src/pages/public/info/*` (About, Contact, FAQ, Privacy, Terms, Careers), `src/layouts/AuthLayout.tsx` and `src/pages/auth/*` (auth copy, account types), `src/components/common/Footer.tsx`, `src/pages/admin/Settings.tsx` (default tagline), empty states in `src/pages/{user,agency,admin}/*`. Brand colours and layout rules are in `DESIGN.md`; product context in `PRODUCT.md`.
+
+## Dead-code policy
+
+Check with `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` and `npx -y knip`, then confirm each finding with grep (lazy imports, Tailwind class names; legacy `indigo-*`/`purple-*` classes are intentionally remapped to cobalt/orange and must stay) before deleting. Unused CSS classes were checked by grepping `src/index.css` selectors against `src/` and `index.html`.

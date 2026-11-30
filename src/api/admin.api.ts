@@ -19,7 +19,7 @@ interface PaginationParams {
 
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 
-export interface AdminDashboardStats {
+interface AdminDashboardStats {
   totalUsers: number
   totalAgencies: number
   totalBookings: number

@@ -1,6 +1,6 @@
 # GlobeAdmit
 
-A full-stack multi-vendor marketplace for students studying abroad, connecting clients with verified agencies for visa processing, university applications, legal support, document translation, immigration consultation and health insurance.
+A full-stack multi-vendor marketplace for students studying abroad, connecting students and guardians with verified agencies for visa processing, university applications, legal support, document translation, immigration consultation and health insurance.
 
 This repository is the **frontend** only. The API lives in a separate repository: [saikat100/GlobeAdmitBackend](https://github.com/saikat100/GlobeAdmitBackend).
 
@@ -21,7 +21,7 @@ This repository is the **frontend** only. The API lives in a separate repository
 ## Project Structure
 
 ```
-GlobeAdmit/
+GlobeAdmitFrontend/
 ├── src/
 │   ├── api/                # Axios API clients
 │   ├── components/         # Reusable UI components
@@ -66,17 +66,16 @@ npm install
 Create a `.env` pointing at your backend:
 
 ```env
-VITE_API_URL=http://localhost:8000/api/v1
-VITE_APP_NAME=GlobeAdmit
+VITE_API_URL=http://localhost:8001/api/v1
 ```
 
 For production builds, Vite automatically picks up `.env.production` instead — set `VITE_API_URL` there to the deployed API's URL.
 
 ```bash
-# Start development server (http://localhost:5173)
+# Start development server (http://localhost:5174)
 npm run dev
 
-# Build for production (uses .env.production)
+# Build for production (uses .env.production; run `npx tsc --noEmit` for a type check)
 npm run build
 
 # Preview production build
@@ -90,7 +89,7 @@ npm run preview
 | Command | Description |
 |---|---|
 | `npm run dev` | Start Vite dev server with HMR |
-| `npm run build` | TypeScript check + production build |
+| `npm run build` | Production build (`vite build`) |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run ESLint |
 
@@ -111,7 +110,7 @@ Pushing to `main` triggers `.github/workflows/deploy.yml`, which SSHes into the 
 | Role | Access |
 |---|---|
 | `USER` | Browse services, make bookings, manage profile & documents |
-| `AGENCY` | Manage services, view bookings & clients, dashboard analytics |
+| `AGENCY` | Manage services, view bookings & students, dashboard analytics |
 | `ADMIN` | Full platform control — users, agencies, services, banners, blogs |
 
 ---
@@ -120,7 +119,7 @@ Pushing to `main` triggers `.github/workflows/deploy.yml`, which SSHes into the 
 
 - **Public** — Browse services by category, search & filter, view agency profiles, read blogs
 - **Booking** — Book services, upload documents, track booking status
-- **Agency Dashboard** — Service management, booking pipeline, client list, reviews, earnings
+- **Agency Dashboard** — Service management, booking pipeline, student list, reviews, earnings
 - **Admin Panel** — User & agency management, service approval, banner control, blog CMS, analytics
 - **Auth** — JWT-based login with refresh tokens, role-based route guards, email-based forgot/reset password
 

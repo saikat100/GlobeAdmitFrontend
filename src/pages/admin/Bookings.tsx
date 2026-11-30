@@ -11,15 +11,14 @@ import { StatusBadge } from '@/components/dashboard/StatusBadge'
 import { getAdminBookings } from '@/api/admin.api'
 import { formatDate, formatCurrency } from '@/lib/utils'
 import type { Booking } from '@/types'
-import { BookingStatus } from '@/types'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
 const STATUS_OPTIONS: { value: string; label: string }[] = [
-  { value: 'ALL', label: 'All Statuses' },
+  { value: 'ALL', label: 'All statuses' },
   { value: 'PENDING', label: 'Pending' },
   { value: 'CONFIRMED', label: 'Confirmed' },
-  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'IN_PROGRESS', label: 'In progress' },
   { value: 'COMPLETED', label: 'Completed' },
   { value: 'CANCELLED', label: 'Cancelled' },
   { value: 'REJECTED', label: 'Rejected' },
@@ -142,7 +141,7 @@ export default function AdminBookings() {
                   <tr className="border-b border-slate-200 bg-slate-50 text-left">
                     <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Booking #</th>
                     <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Service</th>
-                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Client</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Student</th>
                     <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Agency</th>
                     <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Status</th>
                     <th scope="col" className="px-4 py-3 text-right font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Amount</th>
@@ -160,7 +159,7 @@ export default function AdminBookings() {
                           {booking.service?.title ?? '—'}
                         </span>
                       </td>
-                      <td data-label="Client" className="px-4 py-3.5">
+                      <td data-label="Student" className="px-4 py-3.5">
                         <div className="flex items-center gap-2">
                           {booking.user?.avatar ? (
                             <img

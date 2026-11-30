@@ -294,23 +294,13 @@ html { scrollbar-color: #8fadff #eaeef9; }
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-@keyframes slide-in-right {
-  from { opacity: 0; transform: translateX(12px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
 @keyframes scale-in {
   from { opacity: 0; transform: scale(0.97); }
   to   { opacity: 1; transform: scale(1); }
 }
 
 .animate-fade-in        { animation: fade-in 0.25s var(--ease-out-expo) both; }
-.animate-slide-in-right { animation: slide-in-right 0.25s var(--ease-out-expo) both; }
 .animate-scale-in       { animation: scale-in 0.18s var(--ease-out-expo) both; }
-
-/* ─── Dashboard Layout ──────────────────────────────────────────────────────── */
-.dashboard-content {
-  min-height: calc(100vh - 4rem);
-}
 
 @layer components {
 /* ─── Display type: giant condensed caps ────────────────────────────────────── */
@@ -389,7 +379,6 @@ html { scrollbar-color: #8fadff #eaeef9; }
   transform-origin: top center;
   pointer-events: none;
 }
-.tag-signal { background: #ff6b14; color: #0b1230; }
 
 /* The one authored moment: the tag rail swings in on its strings and settles. */
 @keyframes tag-swing {
@@ -434,7 +423,6 @@ html { scrollbar-color: #8fadff #eaeef9; }
 }
 
 /* ─── Line Clamp Utilities ──────────────────────────────────────────────────── */
-.line-clamp-1 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; }
 .line-clamp-2 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .line-clamp-3 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
 

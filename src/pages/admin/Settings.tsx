@@ -7,10 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { formatCurrency } from '@/lib/utils'
 
-// TODO: Replace mock state with API calls:
-//   GET /admin/settings -> fetchPlatformSettings()
-//   PUT /admin/settings -> savePlatformSettings(payload)
-// Each section should call its endpoint on save.
+// Settings are held in local state only: the backend has no settings route yet, so nothing here is saved.
 
 const EXAMPLE_AMOUNT = 10000
 const EXAMPLE_CURRENCY = 'BDT'
@@ -162,7 +159,7 @@ function MaintenanceSettings() {
 export default function AdminSettings() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Platform Settings" description="Configure global platform preferences and behaviour." />
+      <PageHeader title="Platform settings" description="Configure global platform preferences and behaviour." />
 
       <div role="note" className="flex max-w-4xl items-start gap-3 rounded-lg border border-info-200 bg-info-50 p-3">
         <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-info-700" aria-hidden="true" />

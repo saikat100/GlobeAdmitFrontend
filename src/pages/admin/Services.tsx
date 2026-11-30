@@ -13,7 +13,6 @@ import { ToggleSwitch } from '@/components/admin/ToggleSwitch'
 import { getAdminServices, toggleFeatured, toggleServiceActive } from '@/api/admin.api'
 import { formatCurrency } from '@/lib/utils'
 import type { Service } from '@/types'
-import { PriceType } from '@/types'
 import { SafeImage } from '@/components/brand/Placeholders'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────

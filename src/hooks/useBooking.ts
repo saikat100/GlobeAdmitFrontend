@@ -12,7 +12,7 @@ export function useBooking() {
       const res = await apiCreate(data)
       return res ?? null
     } catch (e: any) {
-      setError(e?.response?.data?.message || 'Failed to create booking')
+      setError(e?.response?.data?.message || 'Could not create the booking. Please try again.')
       return null
     } finally { setLoading(false) }
   }
@@ -23,7 +23,7 @@ export function useBooking() {
       await updateBookingStatus(id, 'CANCELLED', reason)
       return true
     } catch (e: any) {
-      setError(e?.response?.data?.message || 'Failed to cancel booking')
+      setError(e?.response?.data?.message || 'Could not cancel the booking. Please try again.')
       return false
     } finally { setLoading(false) }
   }

@@ -18,8 +18,7 @@ export default function Privacy() {
       <h2 className="font-display">2. What we collect</h2>
       <ul>
         <li>
-          <strong>Account details:</strong> your name, email address, password (stored in hashed form), role (client or
-          agency), and optional profile details such as a phone number or photo.
+          <strong>Account details:</strong> your name, email address, password (stored in hashed form), role (student or guardian, agency or admin), and optional profile details such as a phone number or photo.
         </li>
         <li>
           <strong>Booking information:</strong> the services you book, dates, status, price and currency, and any notes

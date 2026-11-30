@@ -209,7 +209,7 @@ export default function Profile() {
       await apiClient.put('/users/profile', { name: name.trim(), phone: phone.trim() || undefined })
       showToast('success', 'Profile updated successfully.')
     } catch (err: any) {
-      showToast('error', err?.response?.data?.message ?? 'Failed to update profile.')
+      showToast('error', err?.response?.data?.message ?? 'Could not update your profile. Please try again.')
     } finally {
       setSavingProfile(false)
     }
@@ -237,7 +237,7 @@ export default function Profile() {
       setNewPassword('')
       setConfirmPassword('')
     } catch (err: any) {
-      showToast('error', err?.response?.data?.message ?? 'Failed to change password.')
+      showToast('error', err?.response?.data?.message ?? 'Could not change your password. Check your current password and try again.')
     } finally {
       setSavingPassword(false)
     }
@@ -277,7 +277,7 @@ export default function Profile() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="sm:col-span-2">
                 <Input
-                  label="Full Name"
+                  label="Full name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   error={profileErrors.name}
@@ -287,7 +287,7 @@ export default function Profile() {
 
               <div className="sm:col-span-2">
                 <Input
-                  label="Email Address"
+                  label="Email address"
                   type="email"
                   value={user?.email ?? ''}
                   disabled
@@ -297,7 +297,7 @@ export default function Profile() {
 
               <div className="sm:col-span-2">
                 <Input
-                  label="Phone Number"
+                  label="Phone number"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -344,21 +344,21 @@ export default function Profile() {
         <CardBody>
           <form onSubmit={handlePasswordSubmit} className="space-y-5">
             <PasswordInput
-              label="Current Password"
+              label="Current password"
               value={currentPassword}
               onChange={setCurrentPassword}
               error={passwordErrors.currentPassword}
               placeholder="Enter your current password"
             />
             <PasswordInput
-              label="New Password"
+              label="New password"
               value={newPassword}
               onChange={setNewPassword}
               error={passwordErrors.newPassword}
               placeholder="At least 8 characters"
             />
             <PasswordInput
-              label="Confirm New Password"
+              label="Confirm new password"
               value={confirmPassword}
               onChange={setConfirmPassword}
               error={passwordErrors.confirmPassword}

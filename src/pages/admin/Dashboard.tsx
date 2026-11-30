@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import {
   Users,
   Building2,
@@ -71,32 +70,32 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Admin Dashboard"
+        title="Admin dashboard"
         description="Platform overview and key metrics"
       />
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatsCard
-          title="Total Users"
+          title="Total users"
           value={loading ? '—' : (stats?.totalUsers ?? 0).toLocaleString()}
           icon={Users}
           colorScheme="indigo"
         />
         <StatsCard
-          title="Total Agencies"
+          title="Total agencies"
           value={loading ? '—' : (stats?.totalAgencies ?? 0).toLocaleString()}
           icon={Building2}
           colorScheme="info"
         />
         <StatsCard
-          title="Total Bookings"
+          title="Total bookings"
           value={loading ? '—' : (stats?.totalBookings ?? 0).toLocaleString()}
           icon={Calendar}
           colorScheme="warning"
         />
         <StatsCard
-          title="Total Revenue"
+          title="Total revenue"
           description="All completed payments"
           value={loading ? '—' : formatCurrency(stats?.totalRevenue ?? 0, currency)}
           icon={Banknote}
@@ -110,13 +109,13 @@ export default function AdminDashboard() {
           data={loading ? [] : userGrowthSeries}
           dataKey="users"
           xKey="month"
-          title="User Growth"
+          title="User growth"
           note={`New sign-ups per month. ${monthNow} is the month so far, so it may be lower than a full month.`}
           color="#1636ae"
         />
         <RevenueChart
           data={loading ? [] : revenueChart}
-          title="Monthly Revenue"
+          title="Monthly revenue"
           note={`Monthly totals of completed payments. ${monthNow} is the month so far.`}
           currency={currency}
         />
@@ -127,7 +126,7 @@ export default function AdminDashboard() {
         {/* Pending Verifications */}
         <Card>
           <CardHeader>
-            <h2 className="font-display text-base font-bold text-slate-900">Pending Verifications</h2>
+            <h2 className="font-display text-base font-bold text-slate-900">Pending verifications</h2>
             {pendingVerifications.length > 0 && (
               <Badge variant="warning">{pendingVerifications.length}</Badge>
             )}
@@ -203,7 +202,7 @@ export default function AdminDashboard() {
         {/* Recent Bookings */}
         <Card>
           <CardHeader>
-            <h2 className="font-display text-base font-bold text-slate-900">Recent Bookings</h2>
+            <h2 className="font-display text-base font-bold text-slate-900">Recent bookings</h2>
             <Badge variant="indigo">{recentBookings.length}</Badge>
           </CardHeader>
           <CardBody className="p-0">
@@ -231,7 +230,7 @@ export default function AdminDashboard() {
                     <tr className="border-b border-slate-200 bg-slate-50 text-left">
                       <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">#</th>
                       <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Service</th>
-                      <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Client</th>
+                      <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Student</th>
                       <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Status</th>
                       <th scope="col" className="px-4 py-3 text-right font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Amount</th>
                     </tr>

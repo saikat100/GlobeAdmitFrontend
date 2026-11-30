@@ -93,9 +93,9 @@ export default function AdminAgencies() {
           onChange={(e) => setVerifiedFilter(e.target.value)}
           className="h-10 min-w-[150px] rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
         >
-          <option value="ALL">All Agencies</option>
+          <option value="ALL">All agencies</option>
           <option value="Verified">Verified</option>
-          <option value="Pending">Pending Verification</option>
+          <option value="Pending">Pending verification</option>
         </select>
       </div>
 
@@ -123,7 +123,7 @@ export default function AdminAgencies() {
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-left">
                     <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Agency</th>
-                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Owner Email</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Owner email</th>
                     <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Bookings</th>
                     <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Rating</th>
                     <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Verified</th>
@@ -156,7 +156,7 @@ export default function AdminAgencies() {
                           </div>
                         </div>
                       </td>
-                      <td data-label="Owner Email" className="px-4 py-3.5 text-slate-600 text-xs">{agency.email ?? '—'}</td>
+                      <td data-label="Owner email" className="px-4 py-3.5 text-slate-600 text-xs">{agency.email ?? '—'}</td>
                       <td data-label="Bookings" className="px-4 py-3.5 text-slate-800 font-medium tabular">
                         {agency.totalBookings.toLocaleString()}
                       </td>

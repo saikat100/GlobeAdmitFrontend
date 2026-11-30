@@ -80,4 +80,3 @@ export function AgencyCard({ agency }: AgencyCardProps) {
   )
 }
 
-export default AgencyCard

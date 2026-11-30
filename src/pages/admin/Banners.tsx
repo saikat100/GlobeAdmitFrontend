@@ -26,9 +26,9 @@ import { SafeImage } from '@/components/brand/Placeholders'
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const POSITION_OPTIONS = [
-  { value: 'HOME_HERO', label: 'Home Hero' },
-  { value: 'HOME_MID', label: 'Home Mid' },
-  { value: 'SERVICES_TOP', label: 'Services Top' },
+  { value: 'HOME_HERO', label: 'Home hero' },
+  { value: 'HOME_MID', label: 'Home mid' },
+  { value: 'SERVICES_TOP', label: 'Services top' },
 ]
 
 // ─── Zod Schema ────────────────────────────────────────────────────────────────
@@ -137,7 +137,7 @@ function BannerFormModal({ open, onClose, onSaved, editBanner }: BannerFormModal
     <Modal
       open={open}
       onClose={onClose}
-      title={isEdit ? 'Edit Banner' : 'New Banner'}
+      title={isEdit ? 'Edit banner' : 'New banner'}
       size="lg"
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -191,7 +191,7 @@ function BannerFormModal({ open, onClose, onSaved, editBanner }: BannerFormModal
           </div>
 
           <Input
-            label="Sort Order"
+            label="Sort order"
             type="number"
             min={0}
             placeholder="0"
@@ -214,7 +214,7 @@ function BannerFormModal({ open, onClose, onSaved, editBanner }: BannerFormModal
             Cancel
           </Button>
           <Button type="submit" isLoading={isSubmitting}>
-            {isEdit ? 'Save Changes' : 'Create Banner'}
+            {isEdit ? 'Save changes' : 'Create banner'}
           </Button>
         </div>
       </form>
@@ -274,7 +274,7 @@ export default function AdminBanners() {
       <PageHeader
         title="Banners"
         description="Manage promotional banners across the platform"
-        action={{ label: 'New Banner', onClick: openCreate, icon: Plus }}
+        action={{ label: 'New banner', onClick: openCreate, icon: Plus }}
       />
 
       {/* Table */}
@@ -386,7 +386,7 @@ export default function AdminBanners() {
         open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}
-        title="Delete Banner"
+        title="Delete banner"
         description={`Are you sure you want to delete "${deleteTarget?.title}"? This cannot be undone.`}
         confirmLabel="Delete"
         isLoading={actionLoading === deleteTarget?.id}

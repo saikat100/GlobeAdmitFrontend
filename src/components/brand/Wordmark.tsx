@@ -37,4 +37,3 @@ export function Wordmark({ tone = 'light', size = 'md', className }: WordmarkPro
   )
 }
 
-export default Wordmark

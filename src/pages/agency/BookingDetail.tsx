@@ -102,7 +102,7 @@ function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
     COMPLETED: { variant: 'success', label: 'Completed' },
     FAILED: { variant: 'danger', label: 'Failed' },
     REFUNDED: { variant: 'info', label: 'Refunded' },
-    PARTIALLY_REFUNDED: { variant: 'secondary', label: 'Partial Refund' },
+    PARTIALLY_REFUNDED: { variant: 'secondary', label: 'Partial refund' },
   }
   const cfg = map[status]
   return <Badge variant={cfg.variant}>{cfg.label}</Badge>
@@ -121,28 +121,28 @@ interface StatusAction {
 
 const STATUS_ACTIONS: Partial<Record<BookingStatus, StatusAction>> = {
   ['PENDING']: {
-    label: 'Confirm Booking',
+    label: 'Confirm booking',
     nextStatus: 'CONFIRMED',
     icon: CheckCircle,
     variant: 'default',
-    confirmTitle: 'Confirm Booking',
-    confirmDescription: 'Are you sure you want to confirm this booking? The client will be notified.',
+    confirmTitle: 'Confirm booking',
+    confirmDescription: 'Are you sure you want to confirm this booking? The student will be notified.',
   },
   ['CONFIRMED']: {
-    label: 'Start Work',
+    label: 'Start work',
     nextStatus: 'IN_PROGRESS',
     icon: PlayCircle,
     variant: 'outline',
-    confirmTitle: 'Start Work',
-    confirmDescription: 'Mark this booking as In Progress? This indicates work has begun.',
+    confirmTitle: 'Start work',
+    confirmDescription: 'Mark this booking as in progress? This indicates work has begun.',
   },
   ['IN_PROGRESS']: {
-    label: 'Mark Complete',
+    label: 'Mark complete',
     nextStatus: 'COMPLETED',
     icon: Flag,
     variant: 'success',
-    confirmTitle: 'Complete Booking',
-    confirmDescription: 'Mark this booking as Completed? This action will finalize the booking.',
+    confirmTitle: 'Complete booking',
+    confirmDescription: 'Mark this booking as completed? This action will finalize the booking.',
   },
 }
 
@@ -256,7 +256,7 @@ export default function AgencyBookingDetail() {
         {/* Left column */}
         <div className="space-y-6">
           {user && (
-            <Section title="Client">
+            <Section title="Student">
               <div className="flex items-center gap-3">
                 <Avatar src={user.avatar} name={user.name} size="lg" />
                 <p className="font-semibold text-slate-950">{user.name}</p>
@@ -300,7 +300,7 @@ export default function AgencyBookingDetail() {
             </dl>
             {booking.notes && (
               <div className="mt-4 border-t border-slate-100 pt-4">
-                <h3 className="font-display text-[11px] font-bold uppercase tracking-wider text-slate-700">Client notes</h3>
+                <h3 className="font-display text-[11px] font-bold uppercase tracking-wider text-slate-700">Student notes</h3>
                 <p className="mt-1 max-w-prose text-sm leading-relaxed text-slate-800">{booking.notes}</p>
               </div>
             )}
@@ -317,7 +317,7 @@ export default function AgencyBookingDetail() {
         <div className="space-y-6">
           {nextAction && (
             <Section title="Next step">
-              <p className="mb-4 text-sm text-slate-700">Update the booking stage as work progresses. The client is notified.</p>
+              <p className="mb-4 text-sm text-slate-700">Update the booking stage as work progresses. The student is notified.</p>
               <Button
                 variant={nextAction.variant}
                 leftIcon={<nextAction.icon className="h-4 w-4" aria-hidden="true" />}

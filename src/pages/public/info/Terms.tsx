@@ -6,7 +6,7 @@ export default function Terms() {
     <InfoPage
       code="TOS"
       title="Terms of Service"
-      intro="The rules for using GlobeAdmit as a client or as an agency."
+      intro="The rules for using GlobeAdmit as a student, guardian or agency."
       notice="Draft: this text is pending legal review and may change before it is final."
     >
       <h2 className="font-display">1. About these terms</h2>
@@ -26,7 +26,7 @@ export default function Terms() {
       <ul>
         <li>You must give accurate information and keep your sign-in details private.</li>
         <li>You are responsible for activity under your account.</li>
-        <li>Account types are client and agency. Agencies must complete a profile that our admin team may review.</li>
+        <li>Account types are student or guardian, and agency. Agencies must complete a profile that our admin team may review.</li>
         <li>We may suspend an account that breaks these terms or puts others at risk.</li>
       </ul>
 
@@ -43,7 +43,7 @@ export default function Terms() {
 
       <h2 className="font-display">5. Cancellations and refunds</h2>
       <ul>
-        <li>A client can cancel a booking while it is pending.</li>
+        <li>A student or guardian can cancel a booking while it is pending.</li>
         <li>
           After confirmation, cancellation is handled by the agency or the GlobeAdmit admin team. Whether any amount is
           refunded depends on the service, the agency&rsquo;s stated terms and how much work was done.
@@ -64,14 +64,14 @@ export default function Terms() {
       <h2 className="font-display">7. Fees and commission</h2>
       <p>
         GlobeAdmit charges agencies a commission on completed bookings. The rate is set by the platform and may be
-        changed for future bookings. Agencies agree to this commission by listing services. Clients are not charged a
+        changed for future bookings. Agencies agree to this commission by offering services on the platform. Students are not charged a
         separate platform fee on top of the displayed price.
       </p>
 
       <h2 className="font-display">8. Agencies</h2>
       <ul>
         <li>Agencies must describe services, prices and timelines accurately.</li>
-        <li>Agencies must handle clients&rsquo; documents with care and use them only for the booked service.</li>
+        <li>Agencies must handle students&rsquo; documents with care and use them only for the booked service.</li>
         <li>
           A verified mark means our admin team reviewed the agency. It does not guarantee any visa, admission or
           legal outcome.

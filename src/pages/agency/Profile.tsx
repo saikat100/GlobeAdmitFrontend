@@ -12,7 +12,6 @@ import {
   X,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { useApi } from '@/hooks/useApi'
 import { PageHeader } from '@/components/admin/PageHeader'
 import { Section, Row } from './parts'
 import { Input } from '@/components/ui/Input'
@@ -20,7 +19,6 @@ import { Textarea } from '@/components/ui/Textarea'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { updateAgency } from '@/api/agency.api'
-import type { Agency } from '@/types'
 import { formatDate, cn } from '@/lib/utils'
 import apiClient from '@/api/client'
 
@@ -194,7 +192,7 @@ export default function AgencyProfile() {
       })
       showToast('success', 'Agency profile updated successfully.')
     } catch (err: any) {
-      showToast('error', err?.response?.data?.message ?? 'Failed to update profile.')
+      showToast('error', err?.response?.data?.message ?? 'Could not update your profile. Please try again.')
     } finally {
       setSaving(false)
     }
@@ -202,7 +200,7 @@ export default function AgencyProfile() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <PageHeader title="Agency profile" description="What clients see on your public agency page" />
+      <PageHeader title="Agency profile" description="What students see on your public agency page" />
 
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
         <Section title="Agency information">
@@ -224,7 +222,7 @@ export default function AgencyProfile() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
-              placeholder="Your expertise, the countries you cover, how you work with clients"
+              placeholder="Your expertise, the countries you cover, how you work with students"
             />
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

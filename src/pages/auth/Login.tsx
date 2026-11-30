@@ -42,11 +42,11 @@ export default function Login() {
       const message = (err as any)?.message
       const status = (err as any)?.status
       if (status === 401 || status === 404) {
-        setFormError('Invalid email or password.')
+        setFormError('Email or password is incorrect. Check them and try again.')
       } else if (message) {
         setFormError(message)
       } else {
-        setFormError('Login failed. Please try again.')
+        setFormError('Could not sign in. Please try again.')
       }
     }
   }

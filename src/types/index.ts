@@ -11,9 +11,9 @@ export type BookingStatus =
   | 'REFUNDED'
   | 'REJECTED'
 
-export type BookingPriority = 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT'
+type BookingPriority = 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT'
 
-export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'MOBILE_BANKING' | 'CARD' | 'ONLINE'
+type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'MOBILE_BANKING' | 'CARD' | 'ONLINE'
 
 export type PaymentStatus = 'PENDING' | 'PAID' | 'COMPLETED' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED'
 
@@ -97,7 +97,7 @@ export interface Service {
   createdAt: string
 }
 
-export interface Payment {
+interface Payment {
   id: number
   bookingId: number
   userId: number
@@ -188,18 +188,6 @@ export interface Review {
   repliedAt?: string
   isPublished: boolean
   user?: Pick<User, 'name' | 'avatar'>
-  createdAt: string
-}
-
-export interface Notification {
-  id: number
-  userId: number
-  type: string
-  title: string
-  message: string
-  data?: Record<string, unknown>
-  isRead: boolean
-  readAt?: string
   createdAt: string
 }
 

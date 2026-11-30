@@ -20,7 +20,7 @@ interface ClientSummary {
   avatar?: string
   totalBookings: number
   lastBooking: string
-  /** Spend per currency, so mixed-currency clients are never summed together. */
+  /** Spend per currency, so mixed-currency students are never summed together. */
   spent: Record<string, number>
 }
 
@@ -72,11 +72,11 @@ export default function AgencyClients() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Clients" description="Everyone who has booked your services" />
+      <PageHeader title="Students" description="Everyone who has booked your services" />
 
       <div className="max-w-sm">
         <Input
-          label="Search clients"
+          label="Search students"
           type="search"
           placeholder="Name or email"
           value={search}
@@ -90,20 +90,20 @@ export default function AgencyClients() {
       ) : paginated.length === 0 ? (
         <EmptyState
           icon={Users}
-          title={debouncedSearch ? 'No matching clients' : 'No clients yet'}
+          title={debouncedSearch ? 'No matching students' : 'No students yet'}
           description={
             debouncedSearch
               ? 'Try a different name or email.'
-              : 'Clients will appear here once they book your services.'
+              : 'Students will appear here once they book your services.'
           }
         />
       ) : (
         <>
-          <TableRegion label="Clients">
+          <TableRegion label="Students">
             <table className="stack-table w-full min-w-[680px]">
               <thead>
                 <tr>
-                  <th scope="col" className={thCls}>Client</th>
+                  <th scope="col" className={thCls}>Student</th>
                   <th scope="col" className={thRight}>Bookings</th>
                   <th scope="col" className={thRight}>Total spent</th>
                   <th scope="col" className={thCls}>Last booking</th>
@@ -112,7 +112,7 @@ export default function AgencyClients() {
               <tbody className="divide-y divide-slate-100">
                 {paginated.map((client) => (
                   <tr key={client.userId} className="hover:bg-slate-50">
-                    <td data-label="Client" className={tdCls}>
+                    <td data-label="Student" className={tdCls}>
                       <div className="flex items-center gap-3">
                         <Avatar src={client.avatar} name={client.name} size="md" />
                         <div className="min-w-0">

@@ -19,7 +19,7 @@ const sidebarItems = [
   { label: 'Dashboard', href: '/agency', icon: LayoutDashboard },
   { label: 'Services', href: '/agency/services', icon: Briefcase },
   { label: 'Bookings', href: '/agency/bookings', icon: Calendar },
-  { label: 'Clients', href: '/agency/clients', icon: Users },
+  { label: 'Students', href: '/agency/clients', icon: Users },
   { label: 'Reviews', href: '/agency/reviews', icon: Star },
   { label: 'Profile', href: '/agency/profile', icon: Settings },
 ]
@@ -85,7 +85,7 @@ export default function AgencyLayout() {
       </a>
       <Sidebar
         items={sidebarItems}
-        title="Agency Panel"
+        title="Agency panel"
         dark
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}

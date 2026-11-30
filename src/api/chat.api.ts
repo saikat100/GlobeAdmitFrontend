@@ -6,11 +6,6 @@ export const getMyChats = async (): Promise<Chat[]> => {
   return res.data?.data ?? []
 }
 
-export const getAgencyChats = async (): Promise<Chat[]> => {
-  const res = await apiClient.get<{ data: Chat[] }>('/chats/agency')
-  return res.data?.data ?? []
-}
-
 export const getOrCreateChat = async (bookingId: number): Promise<Chat> => {
   const res = await apiClient.post<{ data: Chat }>(`/chats/booking/${bookingId}`)
   return res.data.data

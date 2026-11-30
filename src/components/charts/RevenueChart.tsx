@@ -47,7 +47,7 @@ function CustomTooltip({ active, payload, label, currency }: CustomTooltipProps)
   )
 }
 
-export function RevenueChart({ data, title = 'Revenue Overview', currency = 'USD', note }: RevenueChartProps) {
+export function RevenueChart({ data, title = 'Revenue overview', currency = 'USD', note }: RevenueChartProps) {
   const summary = data.length
     ? `${title}: ${data.map((d) => `${d.month} ${formatCurrency(d.revenue, currency)}`).join(', ')}`
     : title

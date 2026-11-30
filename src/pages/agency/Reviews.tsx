@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState } from 'react'
 import { Star, MessageSquare, Reply } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { PageHeader } from '@/components/admin/PageHeader'
@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/Textarea'
 import { getBookings } from '@/api/booking.api'
 import type { Booking, Review } from '@/types'
-import { BookingStatus } from '@/types'
 import { formatDate, cn } from '@/lib/utils'
 import apiClient from '@/api/client'
 
@@ -69,7 +68,7 @@ function ReplyForm({
       await apiClient.patch(`/reviews/${reviewId}/reply`, { reply: text.trim() })
       onReplied()
     } catch (err: any) {
-      setError(err?.response?.data?.message ?? 'Failed to submit reply.')
+      setError(err?.response?.data?.message ?? 'Could not send your reply. Please try again.')
     } finally {
       setSubmitting(false)
     }
@@ -203,7 +202,7 @@ export default function AgencyReviews() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Reviews" description="Read and respond to reviews from your clients" />
+      <PageHeader title="Reviews" description="Read and respond to reviews from your students" />
 
       <section
         aria-label="Rating summary"
@@ -233,7 +232,7 @@ export default function AgencyReviews() {
         <EmptyState
           icon={Star}
           title="No reviews yet"
-          description="Reviews appear here after clients complete their bookings."
+          description="Reviews appear here after students complete their bookings."
         />
       ) : (
         <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-card">

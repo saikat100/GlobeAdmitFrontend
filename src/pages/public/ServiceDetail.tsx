@@ -310,7 +310,7 @@ export default function ServiceDetail() {
                 {activeTab === 'reviews' && (
                   service.totalReviews === 0 ? (
                     <p className="py-8 text-center text-sm text-slate-700">
-                      No reviews yet. Reviews appear here after clients complete a booking.
+                      No reviews yet. Reviews appear here after students complete a booking.
                     </p>
                   ) : (
                     <ReviewList kind="services" id={service.id} average={service.rating} total={service.totalReviews} />

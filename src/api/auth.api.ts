@@ -35,11 +35,6 @@ export async function getMe(): Promise<User> {
   return res.data.data?.user ?? res.data.data
 }
 
-export async function refreshToken(token: string): Promise<{ accessToken: string }> {
-  const res = await apiClient.post('/auth/refresh', { refreshToken: token })
-  return res.data.data
-}
-
 export async function forgotPassword(email: string): Promise<void> {
   await apiClient.post('/auth/forgot-password', { email })
 }

@@ -118,7 +118,7 @@ function BlogFormModal({ open, onClose, onSaved, editBlog }: BlogFormModalProps)
     <Modal
       open={open}
       onClose={onClose}
-      title={isEdit ? 'Edit Blog Post' : 'New Blog Post'}
+      title={isEdit ? 'Edit blog post' : 'New blog post'}
       size="lg"
       className="max-w-2xl"
     >
@@ -177,7 +177,7 @@ function BlogFormModal({ open, onClose, onSaved, editBlog }: BlogFormModalProps)
             Cancel
           </Button>
           <Button type="submit" isLoading={isSubmitting}>
-            {isEdit ? 'Save Changes' : 'Create Post'}
+            {isEdit ? 'Save changes' : 'Create post'}
           </Button>
         </div>
       </form>
@@ -250,8 +250,8 @@ export default function AdminBlogs() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Blog Posts"
-        action={{ label: 'New Post', onClick: openCreate, icon: Plus }}
+        title="Blog posts"
+        action={{ label: 'New post', onClick: openCreate, icon: Plus }}
       />
 
       {/* Table */}
@@ -397,7 +397,7 @@ export default function AdminBlogs() {
         open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}
-        title="Delete Blog Post"
+        title="Delete blog post"
         description={`Are you sure you want to delete "${deleteTarget?.title}"? This action cannot be undone.`}
         confirmLabel="Delete"
         isLoading={actionLoading === deleteTarget?.id}

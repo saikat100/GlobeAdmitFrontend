@@ -25,7 +25,7 @@ const STATUS_COLORS: Record<string, string> = {
 const STATUS_LABELS: Record<string, string> = {
   PENDING: 'Pending',
   CONFIRMED: 'Confirmed',
-  IN_PROGRESS: 'In Progress',
+  IN_PROGRESS: 'In progress',
   COMPLETED: 'Completed',
   CANCELLED: 'Cancelled',
   REJECTED: 'Rejected',

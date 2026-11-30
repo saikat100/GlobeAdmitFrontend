@@ -21,7 +21,6 @@ import { Avatar } from '@/components/ui/Avatar'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { TableRegion, RowSkeleton, thCls, thRight, tdCls, tdRight, dominantCurrency } from './parts'
 import type { Booking } from '@/types'
-import { BookingStatus } from '@/types'
 import { formatDate, formatCurrency } from '@/lib/utils'
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
@@ -146,19 +145,19 @@ export default function AgencyDashboard() {
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard
-          title="Total Services"
+          title="Total services"
           value={loading ? '—' : dashboard.stats.totalServices}
           icon={Grid}
           colorScheme="indigo"
         />
         <StatsCard
-          title="Active Bookings"
+          title="Active bookings"
           value={loading ? '—' : dashboard.stats.activeBookings}
           icon={Calendar}
           colorScheme="warning"
         />
         <StatsCard
-          title="Total Clients"
+          title="Total students"
           value={loading ? '—' : dashboard.stats.totalClients}
           icon={Users}
           colorScheme="info"
@@ -186,7 +185,7 @@ export default function AgencyDashboard() {
         />
         <BookingStatusChart
           data={loading ? [] : dashboard.bookingStatusChart}
-          title="Bookings by Status"
+          title="Bookings by status"
         />
       </div>
 
@@ -204,14 +203,14 @@ export default function AgencyDashboard() {
         {loading ? (
           <RowSkeleton rows={5} />
         ) : dashboard.recentBookings.length === 0 ? (
-          <EmptyState icon={Calendar} title="No bookings yet" description="New bookings from clients will show up here." />
+          <EmptyState icon={Calendar} title="No bookings yet" description="New bookings from students will show up here." />
         ) : (
           <TableRegion label="Recent bookings">
             <table className="w-full min-w-[720px]">
               <thead>
                 <tr>
                   <th scope="col" className={thCls}>Ref</th>
-                  <th scope="col" className={thCls}>Client</th>
+                  <th scope="col" className={thCls}>Student</th>
                   <th scope="col" className={thCls}>Service</th>
                   <th scope="col" className={thCls}>Status</th>
                   <th scope="col" className={thRight}>Amount</th>
@@ -227,7 +226,7 @@ export default function AgencyDashboard() {
                     </td>
                     <td className={tdCls}>
                       <div className="flex items-center gap-2.5">
-                        <Avatar src={booking.user?.avatar} name={booking.user?.name ?? 'Client'} size="sm" />
+                        <Avatar src={booking.user?.avatar} name={booking.user?.name ?? 'Student'} size="sm" />
                         <span className="max-w-[140px] truncate font-semibold text-slate-900">
                           {booking.user?.name ?? '-'}
                         </span>

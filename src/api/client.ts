@@ -6,7 +6,7 @@ import axios, {
 
 // ─── Error Type ───────────────────────────────────────────────────────────────
 
-export interface AppError {
+interface AppError {
   message: string
   status: number
   errors?: unknown[]

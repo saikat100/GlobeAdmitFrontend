@@ -35,7 +35,7 @@ export default function AuthLayout() {
 
         <p className="flex items-center gap-2 text-sm text-indigo-200">
           <Check className="h-4 w-4" aria-hidden="true" />
-          Your documents stay with the agency you book.
+          Documents are shared only with the agency you book and platform admins.
         </p>
       </div>
 

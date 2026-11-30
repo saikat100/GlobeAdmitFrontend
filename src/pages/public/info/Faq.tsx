@@ -87,10 +87,10 @@ const groups: Group[] = [
       },
       {
         q: 'Can I read reviews?',
-        a: 'Yes. Clients who completed a booking can leave a review, and the agency can reply. Reviews appear on the service and agency pages.',
+        a: 'Yes. Students and guardians who completed a booking can leave a review, and the agency can reply. Reviews appear on the service and agency pages.',
       },
       {
-        q: 'I am an agency. How do I list services?',
+        q: 'I am an agency. How do I add services?',
         a: (
           <>
             <Link to="/register">Register</Link> and choose the agency account type. Complete your profile, and our

@@ -37,10 +37,6 @@ export function formatDate(date: string | Date): string {
   return new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(date))
 }
 
-export function truncate(str: string, length: number): string {
-  return str.length > length ? str.substring(0, length) + '...' : str
-}
-
 /** Three-letter routing code for a service category (VIS, UNI, LEG, TRN, IMM, INS). */
 export function categoryCode(category?: { slug?: string; name?: string } | null): string {
   const raw = `${category?.slug ?? ''} ${category?.name ?? ''}`.toLowerCase()

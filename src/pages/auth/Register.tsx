@@ -14,7 +14,7 @@ import { AuthField, AuthHeading, AuthAlert } from '@/components/auth/AuthField'
 const baseSchema = z
   .object({
     name: z.string().min(2, 'Name must be at least 2 characters'),
-    email: z.email('Invalid email address'),
+    email: z.email('Enter a valid email address'),
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters')
@@ -51,7 +51,7 @@ function getPasswordStrength(password: string): { score: number; label: string; 
   if (score <= 2) return { score, label: 'Fair', color: 'bg-warning-500' }
   if (score <= 3) return { score, label: 'Good', color: 'bg-warning-500' }
   if (score <= 4) return { score, label: 'Strong', color: 'bg-success-500' }
-  return { score, label: 'Very Strong', color: 'bg-success-500' }
+  return { score, label: 'Very strong', color: 'bg-success-500' }
 }
 
 // ─── Redirect map ─────────────────────────────────────────────────────────────
@@ -106,10 +106,10 @@ export default function Register() {
       const message =
         (err as any)?.message ||
         (err instanceof Error ? err.message : null) ||
-        'Registration failed. Please try again.'
+        'Could not create your account. Please try again.'
       const status = (err as any)?.status
       if (status === 409) {
-        setFormError('An account with this email already exists. Please login instead.')
+        setFormError('An account with this email already exists. Please sign in instead.')
       } else {
         setFormError(message)
       }
@@ -120,12 +120,12 @@ export default function Register() {
 
   if (!role) {
     const options: { role: UserRole; code: string; title: string; text: string }[] = [
-      { role: 'USER', code: 'CLT', title: 'I need a service', text: 'Browse verified agencies, book, upload documents and track progress.' },
-      { role: 'AGENCY', code: 'AGY', title: 'I am an agency', text: 'List your services, receive bookings and chat with clients.' },
+      { role: 'USER', code: 'STU', title: 'I am a student or guardian', text: 'Find verified agencies, book services, upload documents and track status.' },
+      { role: 'AGENCY', code: 'AGY', title: 'I am an agency', text: 'Add your services, receive bookings and chat with students.' },
     ]
     return (
       <div className="w-full">
-        <AuthHeading title="Create your account" description="Choose how you will use GlobeAdmit. You can only pick one per account." />
+        <AuthHeading title="Create your account" description="Choose how you will use GlobeAdmit. Each account has one type." />
 
         <div className="space-y-3">
           {options.map((o) => (
@@ -174,7 +174,7 @@ export default function Register() {
       </button>
       <AuthHeading
         title={role === 'AGENCY' ? 'Create an agency account' : 'Create your account'}
-        description={role === 'AGENCY' ? 'Set up your agency. The GlobeAdmit team verifies agencies before they are marked Verified.' : 'Start booking verified agencies.'}
+        description={role === 'AGENCY' ? 'Set up your agency. The GlobeAdmit team verifies agencies before they are marked Verified.' : 'Book verified agencies for yourself or on behalf of a student.'}
       />
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">

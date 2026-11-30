@@ -20,7 +20,7 @@ import { SafeImage } from '@/components/brand/Placeholders'
 
 function RoleBadge({ role }: { role: UserRole }) {
   const map: Record<UserRole, { variant: 'indigo' | 'signal' | 'secondary'; label: string }> = {
-    ['USER']: { variant: 'indigo', label: 'User' },
+    ['USER']: { variant: 'indigo', label: 'Student or guardian' },
     ['AGENCY']: { variant: 'signal', label: 'Agency' },
     ['ADMIN']: { variant: 'secondary', label: 'Admin' },
   }
@@ -127,7 +127,7 @@ export default function AdminUsers() {
           onChange={(e) => setRoleFilter(e.target.value)}
           className="h-10 min-w-[150px] rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
         >
-          <option value="ALL">All Roles</option>
+          <option value="ALL">All roles</option>
           <option value="USER">User</option>
           <option value="AGENCY">Agency</option>
           <option value="ADMIN">Admin</option>
@@ -139,7 +139,7 @@ export default function AdminUsers() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="h-10 min-w-[150px] rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
         >
-          <option value="ALL">All Status</option>
+          <option value="ALL">All status</option>
           <option value="Active">Active</option>
           <option value="Banned">Banned</option>
         </select>
@@ -266,7 +266,7 @@ export default function AdminUsers() {
         open={banTarget !== null}
         onClose={() => setBanTarget(null)}
         onConfirm={handleBanConfirm}
-        title="Ban User"
+        title="Ban user"
         description={`Are you sure you want to ban "${banTarget?.name}"? They will lose access to the platform.`}
         confirmLabel="Ban User"
         isLoading={actionLoading === banTarget?.id}

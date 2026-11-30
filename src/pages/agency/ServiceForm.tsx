@@ -235,8 +235,8 @@ const CURRENCY_OPTIONS = [
 
 const PRICE_TYPE_OPTIONS = [
   { label: 'Fixed', value: 'FIXED' },
-  { label: 'Starting From', value: 'STARTING_FROM' },
-  { label: 'Per Person', value: 'PER_PERSON' },
+  { label: 'Starting from', value: 'STARTING_FROM' },
+  { label: 'Per person', value: 'PER_PERSON' },
   { label: 'Negotiable', value: 'NEGOTIABLE' },
 ] as const
 
@@ -342,7 +342,7 @@ export default function ServiceForm() {
 
       navigate('/agency/services')
     } catch (err: any) {
-      setSubmitError(err?.response?.data?.message ?? 'Failed to save service. Please try again.')
+      setSubmitError(err?.response?.data?.message ?? 'Could not save this service. Please try again.')
     } finally {
       setSubmitting(false)
     }
@@ -375,7 +375,7 @@ export default function ServiceForm() {
     <div className="max-w-3xl">
       <PageHeader
         title={isEdit ? 'Edit service' : 'New service'}
-        description={isEdit ? 'Update how this service appears to clients' : 'Describe a service clients can book from your agency'}
+        description={isEdit ? 'Update how this service appears to students' : 'Describe a service students can book from your agency'}
       />
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8 rounded-xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
@@ -404,7 +404,7 @@ export default function ServiceForm() {
           />
           <Textarea
             label="Description"
-            placeholder="What is included, how you work, and what clients should expect"
+            placeholder="What is included, how you work, and what students should expect"
             rows={5}
             error={errors.description?.message}
             aria-invalid={errors.description ? true : undefined}
@@ -506,7 +506,7 @@ export default function ServiceForm() {
               className="h-5 w-5 cursor-pointer rounded border-slate-400 text-indigo-700 focus:ring-indigo-600"
               {...register('isActive')}
             />
-            <span className="text-sm font-semibold text-slate-900">Active: visible to clients and open for booking</span>
+            <span className="text-sm font-semibold text-slate-900">Active: visible to students and open for booking</span>
           </label>
         </section>
 

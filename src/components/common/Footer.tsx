@@ -5,13 +5,13 @@ import { getCategories } from '@/api/category.api'
 import type { ServiceCategory } from '@/types'
 
 const companyLinks = [
-  { label: 'About Us', href: '/about' },
+  { label: 'About', href: '/about' },
   { label: 'Blog', href: '/blog' },
   { label: 'Careers', href: '/careers' },
 ]
 
 const supportLinks = [
-  { label: 'Contact Us', href: '/contact' },
+  { label: 'Contact', href: '/contact' },
   { label: 'FAQ', href: '/faq' },
 ]
 
@@ -35,7 +35,7 @@ export default function Footer() {
               <Wordmark tone="light" size="md" />
             </Link>
             <p className="text-sm text-indigo-200 leading-relaxed max-w-[220px]">
-              Your trusted marketplace for every step of studying abroad.
+              Every step of studying abroad. One place.
             </p>
           </div>
 

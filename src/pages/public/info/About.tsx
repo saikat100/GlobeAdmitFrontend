@@ -44,7 +44,7 @@ export default function About() {
       <h2 className="font-display">Who is behind each service</h2>
       <p>
         Services on GlobeAdmit are offered by independent agencies, not by GlobeAdmit itself. Agencies are reviewed by
-        our admin team before they receive a verified mark, and that mark appears on their listings and profile. A
+        our admin team before they receive a verified mark, and that mark appears on their services and profile. A
         verified mark means the agency passed our check; it is not a guarantee of any visa or admission outcome, which
         only the relevant authority can decide.
       </p>

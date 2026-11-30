@@ -69,7 +69,7 @@ export default function AgencyServices() {
     <div className="space-y-6">
       <PageHeader
         title="Services"
-        description="The services clients can book from your agency"
+        description="The services students can book from your agency"
         action={{
           label: 'Add service',
           icon: Plus,
@@ -180,7 +180,7 @@ export default function AgencyServices() {
         open={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
-        title="Delete Service"
+        title="Delete service"
         description={`Are you sure you want to delete "${deleteTarget?.title}"? This cannot be undone.`}
         confirmLabel="Delete"
         isLoading={deleting}

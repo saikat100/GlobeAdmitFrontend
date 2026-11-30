@@ -18,7 +18,7 @@ const TABS = [
   { label: 'All', value: '' },
   { label: 'Pending', value: 'PENDING' },
   { label: 'Confirmed', value: 'CONFIRMED' },
-  { label: 'In Progress', value: 'IN_PROGRESS' },
+  { label: 'In progress', value: 'IN_PROGRESS' },
   { label: 'Completed', value: 'COMPLETED' },
   { label: 'Cancelled', value: 'CANCELLED' },
 ] as const

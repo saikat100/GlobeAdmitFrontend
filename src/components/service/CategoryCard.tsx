@@ -63,4 +63,3 @@ export function CategoryCard({ category, onClick, hanging = false, tilt = 0, ind
   )
 }
 
-export default CategoryCard

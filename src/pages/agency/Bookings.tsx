@@ -24,7 +24,7 @@ const TABS = [
   { label: 'All', value: '' },
   { label: 'Pending', value: 'PENDING' },
   { label: 'Confirmed', value: 'CONFIRMED' },
-  { label: 'In Progress', value: 'IN_PROGRESS' },
+  { label: 'In progress', value: 'IN_PROGRESS' },
   { label: 'Completed', value: 'COMPLETED' },
   { label: 'Cancelled', value: 'CANCELLED' },
 ] as const
@@ -63,16 +63,16 @@ const STATUS_ACTIONS: Partial<Record<BookingStatus, StatusAction>> = {
 
 const CONFIRM_MESSAGES: Partial<Record<BookingStatus, { title: string; description: string }>> = {
   ['CONFIRMED']: {
-    title: 'Confirm Booking',
-    description: 'Are you sure you want to confirm this booking? The client will be notified.',
+    title: 'Confirm booking',
+    description: 'Are you sure you want to confirm this booking? The student will be notified.',
   },
   ['IN_PROGRESS']: {
-    title: 'Start Booking',
-    description: 'Mark this booking as In Progress? This indicates work has begun.',
+    title: 'Start work',
+    description: 'Mark this booking as in progress? This indicates work has begun.',
   },
   ['COMPLETED']: {
-    title: 'Complete Booking',
-    description: 'Mark this booking as Completed? This action finalizes the booking.',
+    title: 'Complete booking',
+    description: 'Mark this booking as completed? This action finalizes the booking.',
   },
 }
 
@@ -141,7 +141,7 @@ export default function AgencyBookings() {
     <div className="space-y-6">
       <PageHeader
         title="Bookings"
-        description="Manage client bookings for your services"
+        description="Manage student bookings for your services"
       />
 
       {/* Status filter */}
@@ -168,7 +168,7 @@ export default function AgencyBookings() {
         <Input
           label="Search this page"
           type="search"
-          placeholder="Ref, client or service"
+          placeholder="Ref, student or service"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           leftIcon={<Search className="h-4 w-4" aria-hidden="true" />}
@@ -186,7 +186,7 @@ export default function AgencyBookings() {
               ? 'Try a different search term.'
               : activeTab
                 ? 'No bookings have this status.'
-                : 'Bookings from clients will appear here.'
+                : 'Bookings from students will appear here.'
           }
         />
       ) : (
@@ -195,7 +195,7 @@ export default function AgencyBookings() {
             <thead>
               <tr>
                 <th scope="col" className={thCls}>Ref</th>
-                <th scope="col" className={thCls}>Client</th>
+                <th scope="col" className={thCls}>Student</th>
                 <th scope="col" className={thCls}>Service</th>
                 <th scope="col" className={thCls}>Status</th>
                 <th scope="col" className={thRight}>Amount</th>
@@ -211,9 +211,9 @@ export default function AgencyBookings() {
                     <td data-label="Ref" className={tdCls}>
                       <span className="font-code text-xs text-slate-800">{booking.bookingNumber}</span>
                     </td>
-                    <td data-label="Client" className={tdCls}>
+                    <td data-label="Student" className={tdCls}>
                       <div className="flex items-center gap-2.5">
-                        <Avatar src={booking.user?.avatar} name={booking.user?.name ?? 'Client'} size="sm" />
+                        <Avatar src={booking.user?.avatar} name={booking.user?.name ?? 'Student'} size="sm" />
                         <span className="max-w-[140px] truncate font-semibold text-slate-900">
                           {booking.user?.name ?? '-'}
                         </span>

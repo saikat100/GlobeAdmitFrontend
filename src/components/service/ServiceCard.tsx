@@ -97,4 +97,3 @@ export function ServiceCard({ service, className }: ServiceCardProps) {
   )
 }
 
-export default ServiceCard

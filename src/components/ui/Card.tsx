@@ -42,28 +42,3 @@ export function CardBody({ className, children, ...props }: CardSectionProps) {
   )
 }
 
-export const CardContent = CardBody
-
-export function CardTitle({ className, children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return (
-    <h3 className={cn('font-display text-base font-bold text-slate-900', className)} {...props}>
-      {children}
-    </h3>
-  )
-}
-
-export function CardDescription({ className, children, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return (
-    <p className={cn('text-sm text-slate-600 mt-0.5', className)} {...props}>
-      {children}
-    </p>
-  )
-}
-
-export function CardFooter({ className, children, ...props }: CardSectionProps) {
-  return (
-    <div className={cn('px-6 py-4 border-t border-slate-200 flex items-center bg-slate-50', className)} {...props}>
-      {children}
-    </div>
-  )
-}
