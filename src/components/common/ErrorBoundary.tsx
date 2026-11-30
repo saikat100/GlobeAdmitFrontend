@@ -39,8 +39,8 @@ export default class ErrorBoundary extends React.Component<
       return (
         <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
           <div className="bg-white rounded-2xl shadow-lg border border-slate-200 max-w-md w-full p-8 text-center">
-            <div className="flex items-center justify-center w-14 h-14 rounded-full bg-red-50 mx-auto mb-4">
-              <AlertTriangle className="w-7 h-7 text-red-700" />
+            <div className="flex items-center justify-center w-14 h-14 rounded-full bg-danger-50 mx-auto mb-4">
+              <AlertTriangle className="w-7 h-7 text-danger-700" />
             </div>
             <h2 className="text-xl font-semibold text-slate-800 mb-2">Something went wrong</h2>
             {this.state.error?.message && (

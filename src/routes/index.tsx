@@ -20,6 +20,14 @@ const AgencyProfile = lazy(() => import('@/pages/public/AgencyProfile'))
 const Blog = lazy(() => import('@/pages/public/Blog'))
 const BlogDetail = lazy(() => import('@/pages/public/BlogDetail'))
 
+// Info pages
+const About = lazy(() => import('@/pages/public/info/About'))
+const Contact = lazy(() => import('@/pages/public/info/Contact'))
+const Faq = lazy(() => import('@/pages/public/info/Faq'))
+const Careers = lazy(() => import('@/pages/public/info/Careers'))
+const Privacy = lazy(() => import('@/pages/public/info/Privacy'))
+const Terms = lazy(() => import('@/pages/public/info/Terms'))
+
 // Auth pages
 const Login = lazy(() => import('@/pages/auth/Login'))
 const Register = lazy(() => import('@/pages/auth/Register'))
@@ -70,6 +78,12 @@ const router = createBrowserRouter([
       { path: '/agencies/:slug', element: withSuspense(<AgencyProfile />) },
       { path: '/blog', element: withSuspense(<Blog />) },
       { path: '/blog/:slug', element: withSuspense(<BlogDetail />) },
+      { path: '/about', element: withSuspense(<About />) },
+      { path: '/contact', element: withSuspense(<Contact />) },
+      { path: '/faq', element: withSuspense(<Faq />) },
+      { path: '/careers', element: withSuspense(<Careers />) },
+      { path: '/privacy', element: withSuspense(<Privacy />) },
+      { path: '/terms', element: withSuspense(<Terms />) },
     ],
   },
   // Auth routes

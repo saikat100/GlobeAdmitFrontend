@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Modal } from '@/components/ui/Modal'
 import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import {
   getAdminBlogs,
@@ -23,6 +24,7 @@ import {
 } from '@/api/admin.api'
 import { formatDate } from '@/lib/utils'
 import type { Blog, BlogStatus } from '@/types'
+import { SafeImage } from '@/components/brand/Placeholders'
 
 // ─── Zod Schema ────────────────────────────────────────────────────────────────
 
@@ -153,17 +155,20 @@ function BlogFormModal({ open, onClose, onSaved, editBlog }: BlogFormModalProps)
         />
 
         <div className="w-full">
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">Status</label>
+          <label htmlFor="blog-status" className="block text-sm font-semibold text-slate-800 mb-1.5">Status</label>
           <select
+            id="blog-status"
+            aria-invalid={errors.status ? true : undefined}
+            aria-describedby={errors.status ? 'blog-status-error' : undefined}
             {...register('status')}
-            className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
           >
             <option value={'DRAFT'}>Draft</option>
             <option value={'PUBLISHED'}>Published</option>
             <option value={'ARCHIVED'}>Archived</option>
           </select>
           {errors.status && (
-            <p className="mt-1 text-xs text-red-700">{errors.status.message}</p>
+            <p id="blog-status-error" role="alert" className="mt-1 text-xs font-medium text-danger-700">{errors.status.message}</p>
           )}
         </div>
 
@@ -255,7 +260,7 @@ export default function AdminBlogs() {
           {loading ? (
             <div className="divide-y divide-slate-100">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse">
+                <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse motion-reduce:animate-none">
                   <div className="flex-1 space-y-1.5">
                     <div className="h-3.5 bg-slate-200 rounded w-2/5" />
                     <div className="h-3 bg-slate-100 rounded w-1/4" />
@@ -269,60 +274,47 @@ export default function AdminBlogs() {
               ))}
             </div>
           ) : blogs.length === 0 ? (
-            <div className="py-16 text-center">
-              <BookOpen className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm">No blog posts yet.</p>
-              <Button size="sm" className="mt-4" onClick={openCreate} leftIcon={<Plus className="w-4 h-4" />}>
-                Create your first post
-              </Button>
-            </div>
+            <EmptyState icon={BookOpen} title="No blog posts yet" description="Published posts appear on the public blog." action={{ label: 'Create your first post', onClick: openCreate }} />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="overflow-x-auto" role="region" aria-label="Blogs table" tabIndex={0}>
+              <table className="stack-table w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left bg-slate-50">
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Title</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Author</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Published</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-left">
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Title</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Status</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Author</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Published</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-slate-100">
                   {blogs.map((blog) => (
-                    <tr key={blog.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-5 py-3.5">
+                    <tr key={blog.id} className="hover:bg-indigo-50/60 transition-colors">
+                      <td data-label="Title" className="px-4 py-3.5">
                         <div className="flex items-center gap-2.5">
-                          {blog.thumbnail ? (
-                            <img
-                              src={blog.thumbnail}
-                              alt={blog.title}
-                              className="w-10 h-10 rounded-lg object-cover border border-slate-200 flex-shrink-0"
-                            />
-                          ) : (
-                            <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0">
-                              <BookOpen className="w-5 h-5 text-slate-400" />
-                            </div>
-                          )}
+                          <SafeImage src={blog.thumbnail} alt={blog.title} className="w-10 h-10 rounded-lg object-cover border border-slate-200 flex-shrink-0" fallback={<><div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0">
+                              <BookOpen className="w-5 h-5 text-slate-600" aria-hidden="true" />
+                            </div></>} />
                           <span className="font-medium text-slate-800 truncate max-w-[220px] block">
                             {blog.title}
                           </span>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Status" className="px-4 py-3.5">
                         <BlogStatusBadge status={blog.status} />
                       </td>
-                      <td className="px-5 py-3.5 text-slate-600 text-xs">
+                      <td data-label="Author" className="px-4 py-3.5 text-slate-600 text-xs">
                         {blog.author?.name ?? '—'}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-500 whitespace-nowrap text-xs">
+                      <td data-label="Published" className="px-4 py-3.5 text-slate-500 whitespace-nowrap text-xs">
                         {blog.publishedAt ? formatDate(blog.publishedAt) : '—'}
                       </td>
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center gap-1.5">
+                      <td data-label="" className="px-4 py-3.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <Button
                             size="sm"
                             variant="ghost"
+                            aria-label={`Edit ${blog.title}`}
                             onClick={() => openEdit(blog)}
                             leftIcon={<Edit2 className="w-3.5 h-3.5" />}
                           >
@@ -331,6 +323,7 @@ export default function AdminBlogs() {
                           <Button
                             size="sm"
                             variant={blog.status === 'PUBLISHED' ? 'outline' : 'secondary'}
+                            aria-label={`${blog.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'} ${blog.title}`}
                             onClick={() => handleTogglePublish(blog)}
                             isLoading={actionLoading === blog.id}
                             leftIcon={
@@ -346,9 +339,10 @@ export default function AdminBlogs() {
                           <Button
                             size="sm"
                             variant="ghost"
+                            aria-label={`Delete ${blog.title}`}
                             onClick={() => setDeleteTarget(blog)}
-                            leftIcon={<Trash2 className="w-3.5 h-3.5 text-red-700" />}
-                            className="text-red-700 hover:bg-red-50"
+                            leftIcon={<Trash2 className="w-3.5 h-3.5 text-danger-700" />}
+                            className="text-danger-700 hover:bg-danger-50"
                           >
                             Delete
                           </Button>

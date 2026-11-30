@@ -3,21 +3,11 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useNavigate } from 'react-router-dom'
-import {
-  User,
-  Building2,
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  Phone,
-  Briefcase,
-  AlertCircle,
-  CheckCircle2,
-} from 'lucide-react'
+import { User, Mail, Lock, Phone, Briefcase, CheckCircle2, ArrowLeft, ArrowRight } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { UserRole } from '@/types'
 import { Button } from '@/components/ui/Button'
+import { AuthField, AuthHeading, AuthAlert } from '@/components/auth/AuthField'
 
 // ─── Schemas ─────────────────────────────────────────────────────────────────
 
@@ -57,11 +47,11 @@ function getPasswordStrength(password: string): { score: number; label: string; 
   if (/[0-9]/.test(password)) score++
   if (/[^A-Za-z0-9]/.test(password)) score++
 
-  if (score <= 1) return { score, label: 'Weak', color: 'bg-red-500' }
-  if (score <= 2) return { score, label: 'Fair', color: 'bg-orange-400' }
-  if (score <= 3) return { score, label: 'Good', color: 'bg-yellow-400' }
-  if (score <= 4) return { score, label: 'Strong', color: 'bg-lime-500' }
-  return { score, label: 'Very Strong', color: 'bg-green-500' }
+  if (score <= 1) return { score, label: 'Weak', color: 'bg-danger-500' }
+  if (score <= 2) return { score, label: 'Fair', color: 'bg-warning-500' }
+  if (score <= 3) return { score, label: 'Good', color: 'bg-warning-500' }
+  if (score <= 4) return { score, label: 'Strong', color: 'bg-success-500' }
+  return { score, label: 'Very Strong', color: 'bg-success-500' }
 }
 
 // ─── Redirect map ─────────────────────────────────────────────────────────────
@@ -79,10 +69,7 @@ export default function Register() {
   const { register: registerUser, isLoading } = useAuth()
 
   const [role, setRole] = useState<UserRole | null>(null)
-  const [showPassword, setShowPassword] = useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
-  const [passwordValue, setPasswordValue] = useState('')
   const [agreedToTerms, setAgreedToTerms] = useState(false)
 
   const schema = role === 'AGENCY' ? agencySchema : baseSchema
@@ -132,64 +119,38 @@ export default function Register() {
   // ── Step 1: Role selection ────────────────────────────────────────────────
 
   if (!role) {
+    const options: { role: UserRole; code: string; title: string; text: string }[] = [
+      { role: 'USER', code: 'CLT', title: 'I need a service', text: 'Browse verified agencies, book, upload documents and track progress.' },
+      { role: 'AGENCY', code: 'AGY', title: 'I am an agency', text: 'List your services, receive bookings and chat with clients.' },
+    ]
     return (
       <div className="w-full">
-        <div className="mb-8 text-center">
-          <h2 className="text-2xl font-bold text-slate-900">Create your account</h2>
-          <p className="mt-1 text-sm text-slate-500">How would you like to use GlobeAdmit?</p>
+        <AuthHeading title="Create your account" description="Choose how you will use GlobeAdmit. You can only pick one per account." />
+
+        <div className="space-y-3">
+          {options.map((o) => (
+            <button
+              key={o.role}
+              type="button"
+              onClick={() => setRole(o.role)}
+              className="touch-auto group flex min-h-11 w-full items-center gap-4 rounded-xl border-2 border-slate-300 bg-white p-4 text-left transition-colors hover:border-indigo-700 hover:bg-indigo-50"
+            >
+              <span className="font-code flex h-12 w-14 flex-shrink-0 items-center justify-center rounded-sm bg-indigo-700 text-sm text-white">
+                {o.code}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-lg font-extrabold text-slate-950">{o.title}</span>
+                <span className="mt-0.5 block text-sm text-slate-700">{o.text}</span>
+              </span>
+              <ArrowRight className="h-5 w-5 flex-shrink-0 text-slate-700 group-hover:text-indigo-700" aria-hidden="true" />
+            </button>
+          ))}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* User card */}
-          <button
-            type="button"
-            onClick={() => setRole('USER')}
-            className={`flex flex-col items-center gap-3 rounded-xl border-2 p-6 text-center transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${
-              role === 'USER'
-                ? 'border-indigo-600 bg-indigo-50'
-                : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40'
-            }`}
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100">
-              <User className="h-6 w-6 text-indigo-600" />
-            </div>
-            <div>
-              <p className="font-semibold text-slate-900">I Need Services</p>
-              <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                Browse and book from top agencies
-              </p>
-            </div>
-          </button>
-
-          {/* Agency card */}
-          <button
-            type="button"
-            onClick={() => setRole('AGENCY')}
-            className={`flex flex-col items-center gap-3 rounded-xl border-2 p-6 text-center transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${
-              role === 'AGENCY'
-                ? 'border-indigo-600 bg-indigo-50'
-                : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40'
-            }`}
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100">
-              <Building2 className="h-6 w-6 text-indigo-600" />
-            </div>
-            <div>
-              <p className="font-semibold text-slate-900">I'm an Agency</p>
-              <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                List your services and grow your business
-              </p>
-            </div>
-          </button>
-        </div>
-
-        <p className="mt-8 text-center text-sm text-slate-500">
+        <p className="mt-8 text-sm text-slate-700">
           Already have an account?{' '}
-          <Link
-            to="/login"
-            className="font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
-          >
-            Login
+          <Link to="/login" className="touch-link font-bold text-indigo-700 underline underline-offset-2 hover:text-indigo-900">
+            Sign in
           </Link>
         </p>
       </div>
@@ -198,287 +159,117 @@ export default function Register() {
 
   // ── Step 2: Registration form ─────────────────────────────────────────────
 
+  const strengthTone =
+    strength.score <= 2 ? 'text-danger-700' : strength.score <= 3 ? 'text-warning-800' : 'text-success-700'
+
   return (
     <div className="w-full">
-      {/* Heading */}
-      <div className="mb-6">
-        <button
-          type="button"
-          onClick={() => setRole(null)}
-          className="mb-4 flex items-center gap-1.5 text-xs text-slate-500 hover:text-indigo-600 transition-colors"
-        >
-          ← Change account type
-        </button>
-        <h2 className="text-2xl font-bold text-slate-900">
-          {role === 'AGENCY' ? 'Create Agency Account' : 'Create Your Account'}
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          {role === 'AGENCY'
-            ? 'Set up your agency profile'
-            : 'Start booking top services today'}
-        </p>
-      </div>
+      <button
+        type="button"
+        onClick={() => setRole(null)}
+        className="touch-auto mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-indigo-700 underline underline-offset-2 hover:text-indigo-900"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Change account type
+      </button>
+      <AuthHeading
+        title={role === 'AGENCY' ? 'Create an agency account' : 'Create your account'}
+        description={role === 'AGENCY' ? 'Set up your agency. The GlobeAdmit team verifies agencies before they are marked Verified.' : 'Start booking verified agencies.'}
+      />
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-        {/* Full Name */}
-        <div>
-          <label htmlFor="name" className="block text-sm font-medium text-slate-700 mb-1">
-            Full Name
-          </label>
-          <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <User className="h-4 w-4 text-slate-400" />
-            </span>
-            <input
-              id="name"
-              type="text"
-              autoComplete="name"
-              placeholder="John Doe"
-              {...register('name')}
-              className={`block w-full rounded-lg border pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${
-                errors.name
-                  ? 'border-red-400 bg-red-50'
-                  : 'border-slate-300 bg-white hover:border-slate-400'
-              }`}
-            />
-          </div>
-          {errors.name && <p className="mt-1 text-xs text-red-700">{errors.name.message}</p>}
-        </div>
+        <AuthField label="Full name" icon={User} autoComplete="name" placeholder="Your full name" error={errors.name?.message} {...register('name')} />
 
-        {/* Agency Name (only for AGENCY role) */}
         {role === 'AGENCY' && (
-          <div>
-            <label htmlFor="agencyName" className="block text-sm font-medium text-slate-700 mb-1">
-              Agency Name
-            </label>
-            <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <Briefcase className="h-4 w-4 text-slate-400" />
-              </span>
-              <input
-                id="agencyName"
-                type="text"
-                placeholder="Acme Education Consultancy"
-                {...register('agencyName')}
-                className={`block w-full rounded-lg border pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${
-                  errors.agencyName
-                    ? 'border-red-400 bg-red-50'
-                    : 'border-slate-300 bg-white hover:border-slate-400'
-                }`}
-              />
-            </div>
-            {errors.agencyName && (
-              <p className="mt-1 text-xs text-red-700">{errors.agencyName.message}</p>
-            )}
-          </div>
+          <AuthField
+            label="Agency name"
+            icon={Briefcase}
+            placeholder="Your agency or consultancy name"
+            error={errors.agencyName?.message}
+            {...register('agencyName')}
+          />
         )}
 
-        {/* Email */}
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
-            Email address
-          </label>
-          <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <Mail className="h-4 w-4 text-slate-400" />
-            </span>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              {...register('email')}
-              className={`block w-full rounded-lg border pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${
-                errors.email
-                  ? 'border-red-400 bg-red-50'
-                  : 'border-slate-300 bg-white hover:border-slate-400'
-              }`}
-            />
-          </div>
-          {errors.email && <p className="mt-1 text-xs text-red-700">{errors.email.message}</p>}
-        </div>
+        <AuthField
+          label="Email address"
+          type="email"
+          icon={Mail}
+          autoComplete="email"
+          placeholder="you@example.com"
+          error={errors.email?.message}
+          {...register('email')}
+        />
 
-        {/* Phone (optional) */}
-        <div>
-          <label htmlFor="phone" className="block text-sm font-medium text-slate-700 mb-1">
-            Phone{' '}
-            <span className="text-slate-400 font-normal">(optional)</span>
-          </label>
-          <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <Phone className="h-4 w-4 text-slate-400" />
-            </span>
-            <input
-              id="phone"
-              type="tel"
-              autoComplete="tel"
-              placeholder="+1 234 567 8900"
-              {...register('phone')}
-              className="block w-full rounded-lg border border-slate-300 bg-white pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition hover:border-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-            />
-          </div>
-        </div>
+        <AuthField label="Phone" optional type="tel" icon={Phone} autoComplete="tel" placeholder="With country code" {...register('phone')} />
 
-        {/* Password */}
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-slate-700 mb-1">
-            Password
-          </label>
-          <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <Lock className="h-4 w-4 text-slate-400" />
-            </span>
-            <input
-              id="password"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="new-password"
-              placeholder="Min. 8 chars, 1 uppercase, 1 number"
-              {...register('password', {
-                onChange: (e) => setPasswordValue(e.target.value),
-              })}
-              className={`block w-full rounded-lg border pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${
-                errors.password
-                  ? 'border-red-400 bg-red-50'
-                  : 'border-slate-300 bg-white hover:border-slate-400'
-              }`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 transition-colors"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-
-          {/* Strength indicator */}
-          {(watchedPassword || passwordValue) && (
-            <div className="mt-2">
-              <div className="flex gap-1 mb-1">
+          <AuthField
+            label="Password"
+            icon={Lock}
+            passwordToggle
+            type="password"
+            autoComplete="new-password"
+            hint="At least 8 characters, with one uppercase letter and one number."
+            error={errors.password?.message}
+            {...register('password')}
+          />
+          {watchedPassword && (
+            <div className="mt-2" aria-live="polite">
+              <div className="flex gap-1" aria-hidden="true">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <div
-                    key={i}
-                    className={`h-1 flex-1 rounded-full transition-colors ${
-                      i <= strength.score ? strength.color : 'bg-slate-200'
-                    }`}
-                  />
+                  <div key={i} className={`h-1.5 flex-1 rounded-sm ${i <= strength.score ? strength.color : 'bg-slate-200'}`} />
                 ))}
               </div>
               {strength.label && (
-                <p className="text-xs text-slate-500">
-                  Strength:{' '}
-                  <span
-                    className={`font-medium ${
-                      strength.score <= 2
-                        ? 'text-red-700'
-                        : strength.score <= 3
-                          ? 'text-yellow-500'
-                          : 'text-green-600'
-                    }`}
-                  >
-                    {strength.label}
-                  </span>
+                <p className="mt-1 text-xs text-slate-700">
+                  Strength: <span className={`font-bold ${strengthTone}`}>{strength.label}</span>
                 </p>
               )}
             </div>
           )}
-
-          {errors.password && (
-            <p className="mt-1 text-xs text-red-700">{errors.password.message}</p>
-          )}
         </div>
 
-        {/* Confirm Password */}
-        <div>
-          <label
-            htmlFor="confirmPassword"
-            className="block text-sm font-medium text-slate-700 mb-1"
-          >
-            Confirm Password
-          </label>
-          <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <Lock className="h-4 w-4 text-slate-400" />
-            </span>
-            <input
-              id="confirmPassword"
-              type={showConfirmPassword ? 'text' : 'password'}
-              autoComplete="new-password"
-              placeholder="Re-enter your password"
-              {...register('confirmPassword')}
-              className={`block w-full rounded-lg border pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${
-                errors.confirmPassword
-                  ? 'border-red-400 bg-red-50'
-                  : 'border-slate-300 bg-white hover:border-slate-400'
-              }`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowConfirmPassword((v) => !v)}
-              className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 transition-colors"
-              aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-            >
-              {showConfirmPassword ? (
-                <EyeOff className="h-4 w-4" />
-              ) : (
-                <Eye className="h-4 w-4" />
-              )}
-            </button>
-          </div>
-          {errors.confirmPassword && (
-            <p className="mt-1 text-xs text-red-700">{errors.confirmPassword.message}</p>
-          )}
-        </div>
+        <AuthField
+          label="Confirm password"
+          icon={Lock}
+          passwordToggle
+          type="password"
+          autoComplete="new-password"
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword')}
+        />
 
-        {/* Terms checkbox */}
-        <div className="flex items-start gap-2.5">
+        <div className="flex items-start gap-3">
           <input
             id="terms"
             type="checkbox"
             checked={agreedToTerms}
             onChange={(e) => setAgreedToTerms(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+            className="mt-1 h-5 w-5 flex-shrink-0 cursor-pointer rounded border-slate-400 accent-indigo-700"
           />
-          <label htmlFor="terms" className="text-sm text-slate-600 cursor-pointer leading-snug">
+          <label htmlFor="terms" className="cursor-pointer text-sm leading-snug text-slate-800">
             I agree to the{' '}
-            <a href="#" className="text-indigo-600 hover:underline font-medium">
+            <Link to="/terms" target="_blank" className="font-bold text-indigo-700 underline underline-offset-2">
               Terms of Service
-            </a>{' '}
+            </Link>{' '}
             and{' '}
-            <a href="#" className="text-indigo-600 hover:underline font-medium">
+            <Link to="/privacy" target="_blank" className="font-bold text-indigo-700 underline underline-offset-2">
               Privacy Policy
-            </a>
+            </Link>
           </label>
         </div>
 
-        {/* Error alert */}
-        {formError && (
-          <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
-            <AlertCircle className="h-4 w-4 text-red-700 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-red-700">{formError}</p>
-          </div>
-        )}
+        {formError && <AuthAlert>{formError}</AuthAlert>}
 
-        {/* Submit */}
-        <Button
-          type="submit"
-          size="xl"
-          className="w-full"
-          isLoading={isLoading}
-          leftIcon={<CheckCircle2 className="h-4 w-4" />}
-        >
+        <Button type="submit" size="xl" className="w-full" isLoading={isLoading} leftIcon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}>
           Create account
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-500">
+      <p className="mt-6 text-sm text-slate-700">
         Already have an account?{' '}
-        <Link
-          to="/login"
-          className="font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
-        >
-          Login
+        <Link to="/login" className="touch-link font-bold text-indigo-700 underline underline-offset-2 hover:text-indigo-900">
+          Sign in
         </Link>
       </p>
     </div>

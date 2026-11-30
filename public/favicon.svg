@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#1636ae"/>
+  <path d="M18 10h28l10 10v34H8V20z" fill="#ffffff"/>
+  <circle cx="32" cy="19" r="3.2" fill="#1636ae"/>
+  <text x="32" y="50" text-anchor="middle" font-family="Archivo, 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif" font-stretch="condensed" font-weight="800" font-size="25" fill="#0b1230" textLength="30" lengthAdjust="spacingAndGlyphs">GA</text>
+  <rect x="14" y="53" width="36" height="3" fill="#ff6b14"/>
+</svg>

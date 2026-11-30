@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import logo from '@/assets/logo.png'
+import { Wordmark } from '@/components/brand/Wordmark'
 
 interface SidebarItem {
   label: string
@@ -40,8 +40,9 @@ export default function Sidebar({
 
   const isActive = (href: string) => {
     if (href === location.pathname) return true
-    if (href !== '/' && location.pathname.startsWith(href + '/')) return true
-    return false
+    if (href === '/' || !location.pathname.startsWith(href + '/')) return false
+    // A longer sibling route that also matches wins, so the section root is not lit alongside its child.
+    return !items.some((i) => i.href.length > href.length && (i.href === location.pathname || location.pathname.startsWith(i.href + '/')))
   }
 
   const sidebarContent = (
@@ -55,30 +56,28 @@ export default function Sidebar({
         {!collapsed && (
           <Link
             to="/"
-            className={cn(
-              'inline-flex items-center',
-              dark && 'bg-white rounded-md px-2.5 py-1'
-            )}
+            aria-label="GlobeAdmit home"
+            className="inline-flex items-center on-ground"
           >
-            <img src={logo} alt="GlobeAdmit" className="h-7 w-auto" />
+            <Wordmark tone={dark ? 'light' : 'dark'} size="sm" />
           </Link>
         )}
         <button
           className={cn(
-            'lg:hidden p-1.5 rounded-lg transition-colors',
+            'lg:hidden flex items-center justify-center rounded-lg p-2 transition-colors',
             dark
               ? 'text-indigo-200 hover:text-white hover:bg-indigo-800'
-              : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           )}
           onClick={onMobileClose}
           aria-label="Close sidebar"
         >
-          <X size={18} />
+          <X size={18} aria-hidden="true" />
         </button>
       </div>
 
       {/* Nav items */}
-      <nav className="flex-1 overflow-y-auto py-4 px-3">
+      <nav aria-label="Account" className="flex-1 overflow-y-auto py-4 px-3">
         <ul className="space-y-0.5">
           {items.map((item) => {
             const Icon = item.icon
@@ -88,23 +87,24 @@ export default function Sidebar({
                 <Link
                   to={item.href}
                   onClick={onMobileClose}
+                  aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors duration-150',
+                    'flex min-h-11 items-center gap-3 px-3 py-2.5 text-sm font-semibold transition-colors duration-150 on-ground',
                     active
                       ? dark
-                        ? 'bg-purple-500 text-slate-950'
-                        : 'bg-indigo-700 text-white'
+                        ? 'nav-notch bg-white text-indigo-900'
+                        : 'nav-notch bg-indigo-700 text-white'
                       : dark
-                        ? 'text-indigo-200 hover:text-white hover:bg-indigo-800'
-                        : 'text-slate-700 hover:text-indigo-800 hover:bg-indigo-50'
+                        ? 'rounded-lg text-indigo-200 hover:text-white hover:bg-indigo-800'
+                        : 'rounded-lg text-slate-700 hover:text-indigo-800 hover:bg-indigo-50'
                   )}
                 >
-                  <Icon size={18} className="flex-shrink-0" />
+                  <Icon size={18} className="flex-shrink-0" aria-hidden="true" />
                   {!collapsed && (
                     <>
                       <span className="flex-1 truncate">{item.label}</span>
                       {item.badge !== undefined && item.badge > 0 && (
-                        <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold rounded-md bg-purple-500 text-slate-950">
+                        <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold rounded-md bg-white text-indigo-900 ring-1 ring-indigo-200">
                           {item.badge > 99 ? '99+' : item.badge}
                         </span>
                       )}
@@ -120,7 +120,7 @@ export default function Sidebar({
       {/* Footer */}
       {!collapsed && (
         <div className={cn('px-4 py-3 border-t', dark ? 'border-indigo-800' : 'border-slate-200')}>
-          <p className={cn('text-xs', dark ? 'text-indigo-300' : 'text-slate-500')}>GlobeAdmit</p>
+          <p className={cn('text-xs', dark ? 'text-indigo-200' : 'text-slate-600')}>GlobeAdmit</p>
         </div>
       )}
     </div>
@@ -138,8 +138,12 @@ export default function Sidebar({
       )}
 
       <aside
+        aria-label="Menu"
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
         className={cn(
-          'fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-out lg:hidden shadow-modal',
+          'fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-out motion-reduce:transition-none lg:hidden',
+          mobileOpen && 'shadow-modal',
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >

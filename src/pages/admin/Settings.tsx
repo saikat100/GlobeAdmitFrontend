@@ -1,285 +1,181 @@
 import { useState } from 'react'
-import { Save, Globe, DollarSign, AlertTriangle } from 'lucide-react'
+import { Save, Info, AlertTriangle } from 'lucide-react'
 import { PageHeader } from '@/components/admin/PageHeader'
-import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { ToggleSwitch } from '@/components/admin/ToggleSwitch'
+import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { formatCurrency } from '@/lib/utils'
 
 // TODO: Replace mock state with API calls:
-//   GET /admin/settings → fetchPlatformSettings()
-//   PUT /admin/settings → savePlatformSettings(payload)
-// Each card should call its respective endpoint on save.
+//   GET /admin/settings -> fetchPlatformSettings()
+//   PUT /admin/settings -> savePlatformSettings(payload)
+// Each section should call its endpoint on save.
 
-// ─── Toggle Switch ─────────────────────────────────────────────────────────────
+const EXAMPLE_AMOUNT = 10000
+const EXAMPLE_CURRENCY = 'BDT'
 
-function ToggleSwitch({
-  checked,
-  onChange,
-  disabled,
+function useMockSave() {
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const save = async () => {
+    setSaving(true)
+    await new Promise((r) => setTimeout(r, 600)) // mock delay
+    setSaving(false)
+    setSaved(true)
+    setTimeout(() => setSaved(false), 3500)
+  }
+  return { saving, saved, save }
+}
+
+function SaveRow({
+  saving,
+  saved,
+  onSave,
+  variant = 'default',
 }: {
-  checked: boolean
-  onChange: (v: boolean) => void
-  disabled?: boolean
+  saving: boolean
+  saved: boolean
+  onSave: () => void
+  variant?: 'default' | 'destructive'
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed ${
-        checked ? 'bg-indigo-600' : 'bg-slate-200'
-      }`}
-    >
-      <span
-        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-          checked ? 'translate-x-5' : 'translate-x-0'
-        }`}
-      />
-    </button>
+    <div className="flex flex-wrap items-center gap-3 pt-1">
+      <Button onClick={onSave} isLoading={saving} variant={variant} leftIcon={<Save className="h-4 w-4" />}>
+        Save changes
+      </Button>
+      <span role="status" className="text-sm font-medium text-slate-700">
+        {saved ? 'Kept on this screen. Not stored on the server yet.' : ''}
+      </span>
+    </div>
   )
 }
 
-// ─── General Settings Card ─────────────────────────────────────────────────────
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string
+  description: string
+  children: React.ReactNode
+}) {
+  return (
+    <section className="grid gap-6 px-5 py-6 sm:px-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-10">
+      <div>
+        <h2 className="font-display text-lg font-bold text-slate-950">{title}</h2>
+        <p className="mt-1 text-sm text-slate-600">{description}</p>
+      </div>
+      <div className="max-w-lg space-y-4">{children}</div>
+    </section>
+  )
+}
 
-function GeneralSettingsCard() {
-  // TODO: fetch initial values from API
+function GeneralSettings() {
   const [siteName, setSiteName] = useState('GlobeAdmit')
   const [tagline, setTagline] = useState('Everything you need to study abroad, in one place')
   const [supportEmail, setSupportEmail] = useState('support@globeadmit.com')
-  const [saving, setSaving] = useState(false)
-  const [saved, setSaved] = useState(false)
-
-  const handleSave = async () => {
-    setSaving(true)
-    // TODO: await savePlatformSettings({ siteName, tagline, supportEmail })
-    await new Promise((r) => setTimeout(r, 600)) // mock delay
-    setSaving(false)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2500)
-  }
+  const { saving, saved, save } = useMockSave()
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center">
-            <Globe className="w-4 h-4 text-indigo-600" />
-          </div>
-          <h2 className="text-base font-semibold text-slate-900">General Settings</h2>
-        </div>
-      </CardHeader>
-      <CardBody>
-        <div className="space-y-4 max-w-lg">
-          <Input
-            label="Site Name"
-            value={siteName}
-            onChange={(e) => setSiteName(e.target.value)}
-            placeholder="Your platform name"
-          />
-          <Input
-            label="Tagline"
-            value={tagline}
-            onChange={(e) => setTagline(e.target.value)}
-            placeholder="A short description of your platform"
-          />
-          <Input
-            label="Support Email"
-            type="email"
-            value={supportEmail}
-            onChange={(e) => setSupportEmail(e.target.value)}
-            placeholder="support@example.com"
-          />
-
-          <div className="pt-2 flex items-center gap-3">
-            <Button
-              onClick={handleSave}
-              isLoading={saving}
-              leftIcon={<Save className="w-4 h-4" />}
-            >
-              Save Changes
-            </Button>
-            {saved && (
-              <span className="text-sm text-emerald-600 font-medium">Saved!</span>
-            )}
-          </div>
-        </div>
-      </CardBody>
-    </Card>
+    <Section title="General" description="How the platform names itself and where users can reach support.">
+      <Input label="Site name" value={siteName} onChange={(e) => setSiteName(e.target.value)} placeholder="Your platform name" />
+      <Input label="Tagline" value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="A short description of your platform" />
+      <Input label="Support email" type="email" value={supportEmail} onChange={(e) => setSupportEmail(e.target.value)} placeholder="support@example.com" />
+      <SaveRow saving={saving} saved={saved} onSave={save} />
+    </Section>
   )
 }
 
-// ─── Commission Settings Card ──────────────────────────────────────────────────
-
-function CommissionSettingsCard() {
-  // TODO: fetch initial value from API
+function CommissionSettings() {
   const [commissionRate, setCommissionRate] = useState<number>(10)
-  const [saving, setSaving] = useState(false)
-  const [saved, setSaved] = useState(false)
-
-  const handleSave = async () => {
-    setSaving(true)
-    // TODO: await savePlatformSettings({ commissionRate })
-    await new Promise((r) => setTimeout(r, 600)) // mock delay
-    setSaving(false)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2500)
-  }
+  const { saving, saved, save } = useMockSave()
+  const platformCut = (EXAMPLE_AMOUNT * commissionRate) / 100
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center">
-            <DollarSign className="w-4 h-4 text-emerald-600" />
-          </div>
-          <h2 className="text-base font-semibold text-slate-900">Commission Settings</h2>
-        </div>
-      </CardHeader>
-      <CardBody>
-        <div className="space-y-4 max-w-lg">
-          <div>
-            <Input
-              label="Commission Rate (%)"
-              type="number"
-              min={0}
-              max={100}
-              step={0.5}
-              value={commissionRate}
-              onChange={(e) => setCommissionRate(Number(e.target.value))}
-              placeholder="10"
-            />
-            <p className="mt-1.5 text-xs text-slate-500">
-              This percentage is applied to all completed bookings as the platform commission.
-              Agencies receive the remaining amount after the commission is deducted.
-            </p>
-          </div>
-
-          <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
-            <p className="text-sm text-slate-700">
-              <span className="font-semibold">Example:</span> On a $1,000 booking, GlobeAdmit
-              receives{' '}
-              <span className="font-semibold text-emerald-600">
-                ${((1000 * commissionRate) / 100).toFixed(2)}
-              </span>{' '}
-              and the agency receives{' '}
-              <span className="font-semibold text-indigo-600">
-                ${(1000 - (1000 * commissionRate) / 100).toFixed(2)}
-              </span>
-              .
-            </p>
-          </div>
-
-          <div className="pt-2 flex items-center gap-3">
-            <Button
-              onClick={handleSave}
-              isLoading={saving}
-              leftIcon={<Save className="w-4 h-4" />}
-            >
-              Save Changes
-            </Button>
-            {saved && (
-              <span className="text-sm text-emerald-600 font-medium">Saved!</span>
-            )}
-          </div>
-        </div>
-      </CardBody>
-    </Card>
+    <Section
+      title="Commission"
+      description="The share the platform keeps from each completed booking. Agencies receive the remainder."
+    >
+      <Input
+        label="Commission rate (%)"
+        type="number"
+        min={0}
+        max={100}
+        step={0.5}
+        value={commissionRate}
+        onChange={(e) => setCommissionRate(Number(e.target.value))}
+        placeholder="10"
+        helperText="Applied to all completed bookings."
+      />
+      <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
+        <span className="font-semibold">Example:</span> on a{' '}
+        <span className="tabular font-semibold">{formatCurrency(EXAMPLE_AMOUNT, EXAMPLE_CURRENCY)}</span> booking, GlobeAdmit
+        keeps <span className="tabular font-semibold text-success-800">{formatCurrency(platformCut, EXAMPLE_CURRENCY)}</span> and
+        the agency receives{' '}
+        <span className="tabular font-semibold text-indigo-800">
+          {formatCurrency(EXAMPLE_AMOUNT - platformCut, EXAMPLE_CURRENCY)}
+        </span>
+        .
+      </p>
+      <SaveRow saving={saving} saved={saved} onSave={save} />
+    </Section>
   )
 }
 
-// ─── Maintenance Settings Card ─────────────────────────────────────────────────
-
-function MaintenanceSettingsCard() {
-  // TODO: fetch initial value from API
+function MaintenanceSettings() {
   const [maintenanceMode, setMaintenanceMode] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [saved, setSaved] = useState(false)
-
-  const handleSave = async () => {
-    setSaving(true)
-    // TODO: await savePlatformSettings({ maintenanceMode })
-    await new Promise((r) => setTimeout(r, 600)) // mock delay
-    setSaving(false)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2500)
-  }
+  const { saving, saved, save } = useMockSave()
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center">
-            <AlertTriangle className="w-4 h-4 text-amber-600" />
-          </div>
-          <h2 className="text-base font-semibold text-slate-900">Maintenance Mode</h2>
+    <Section
+      title="Maintenance mode"
+      description="Pause the public site during planned work. Admin and agency areas stay reachable."
+    >
+      <div className="flex items-start gap-2">
+        <ToggleSwitch label="Maintenance mode" checked={maintenanceMode} onChange={setMaintenanceMode} disabled={saving} />
+        <div className="pt-2.5">
+          <p className="text-sm font-semibold text-slate-900">
+            {maintenanceMode ? 'Maintenance mode is on' : 'Maintenance mode is off'}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-600">
+            When on, public pages show a maintenance message.
+          </p>
         </div>
-      </CardHeader>
-      <CardBody>
-        <div className="space-y-4 max-w-lg">
-          <div className="flex items-start gap-4">
-            <ToggleSwitch
-              checked={maintenanceMode}
-              onChange={setMaintenanceMode}
-              disabled={saving}
-            />
-            <div>
-              <p className="text-sm font-medium text-slate-800">
-                {maintenanceMode ? 'Maintenance Mode is ON' : 'Maintenance Mode is OFF'}
-              </p>
-              <p className="text-xs text-slate-500 mt-0.5">
-                When enabled, all public-facing pages will display a maintenance message.
-                Admin and agency dashboards remain accessible.
-              </p>
-            </div>
-          </div>
+      </div>
 
-          {maintenanceMode && (
-            <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-lg p-3">
-              <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-amber-800">
-                <span className="font-semibold">Warning:</span> Enabling maintenance mode will
-                prevent regular users from accessing the platform. Only enable this for
-                scheduled maintenance windows.
-              </p>
-            </div>
-          )}
-
-          <div className="pt-2 flex items-center gap-3">
-            <Button
-              onClick={handleSave}
-              isLoading={saving}
-              variant={maintenanceMode ? 'destructive' : 'default'}
-              leftIcon={<Save className="w-4 h-4" />}
-            >
-              Save Changes
-            </Button>
-            {saved && (
-              <span className="text-sm text-emerald-600 font-medium">Saved!</span>
-            )}
-          </div>
+      {maintenanceMode && (
+        <div role="alert" className="flex items-start gap-3 rounded-lg border border-warning-300 bg-warning-50 p-3">
+          <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-warning-700" aria-hidden="true" />
+          <p className="text-sm text-warning-900">
+            <span className="font-semibold">Warning:</span> regular users will not be able to use the platform. Only turn
+            this on for a scheduled maintenance window.
+          </p>
         </div>
-      </CardBody>
-    </Card>
+      )}
+
+      <SaveRow saving={saving} saved={saved} onSave={save} variant={maintenanceMode ? 'destructive' : 'default'} />
+    </Section>
   )
 }
-
-// ─── Main Component ────────────────────────────────────────────────────────────
 
 export default function AdminSettings() {
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Platform Settings"
-        description="Configure global platform preferences and behavior"
-      />
+      <PageHeader title="Platform Settings" description="Configure global platform preferences and behaviour." />
 
-      <div className="space-y-6 max-w-3xl">
-        <GeneralSettingsCard />
-        <CommissionSettingsCard />
-        <MaintenanceSettingsCard />
+      <div role="note" className="flex max-w-4xl items-start gap-3 rounded-lg border border-info-200 bg-info-50 p-3">
+        <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-info-700" aria-hidden="true" />
+        <p className="text-sm text-info-900">
+          These settings are not connected to the server yet, so changes are not stored after you leave this page.
+        </p>
       </div>
+
+      <Card className="max-w-4xl divide-y divide-slate-200">
+        <GeneralSettings />
+        <CommissionSettings />
+        <MaintenanceSettings />
+      </Card>
     </div>
   )
 }

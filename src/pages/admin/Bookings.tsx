@@ -5,6 +5,7 @@ import { usePagination } from '@/hooks/usePagination'
 import { PageHeader } from '@/components/admin/PageHeader'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/Input'
 import { StatusBadge } from '@/components/dashboard/StatusBadge'
 import { getAdminBookings } from '@/api/admin.api'
@@ -71,9 +72,10 @@ export default function AdminBookings() {
       {/* Filter Bar */}
       <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
         <select
+          aria-label="Filter by status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-w-[160px]"
+          className="h-10 w-full sm:w-auto sm:min-w-[150px] rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
         >
           {STATUS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -82,21 +84,20 @@ export default function AdminBookings() {
           ))}
         </select>
 
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-end sm:[&>div]:w-44">
           <Input
+            label="From"
             type="date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
-            className="h-10 text-sm min-w-[150px]"
-            placeholder="From date"
+            className="h-10 min-w-0 text-sm"
           />
-          <span className="text-slate-400 text-sm flex-shrink-0">to</span>
           <Input
+            label="To"
             type="date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
-            className="h-10 text-sm min-w-[150px]"
-            placeholder="To date"
+            className="h-10 min-w-0 text-sm"
           />
         </div>
 
@@ -121,7 +122,7 @@ export default function AdminBookings() {
           {loading ? (
             <div className="divide-y divide-slate-100">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse">
+                <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse motion-reduce:animate-none">
                   <div className="h-3.5 bg-slate-200 rounded w-24 flex-shrink-0" />
                   <div className="flex-1 space-y-1.5">
                     <div className="h-3.5 bg-slate-200 rounded w-1/3" />
@@ -133,36 +134,33 @@ export default function AdminBookings() {
               ))}
             </div>
           ) : bookings.length === 0 ? (
-            <div className="py-16 text-center">
-              <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm">No bookings found.</p>
-            </div>
+            <EmptyState icon={Calendar} title="No bookings found" description="Try a different status or date range." />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="overflow-x-auto" role="region" aria-label="Bookings table" tabIndex={0}>
+              <table className="stack-table w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left bg-slate-50">
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Booking #</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Service</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Client</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Agency</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Amount</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Date</th>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-left">
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Booking #</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Service</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Client</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Agency</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Status</th>
+                    <th scope="col" className="px-4 py-3 text-right font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Amount</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-slate-100">
                   {bookings.map((booking) => (
-                    <tr key={booking.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-5 py-3.5 font-mono text-xs text-slate-500 whitespace-nowrap">
+                    <tr key={booking.id} className="hover:bg-indigo-50/60 transition-colors">
+                      <td data-label="Booking #" className="px-4 py-3.5 font-code text-xs text-slate-800 whitespace-nowrap">
                         {booking.bookingNumber}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Service" className="px-4 py-3.5">
                         <span className="font-medium text-slate-800 truncate max-w-[160px] block">
                           {booking.service?.title ?? '—'}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Client" className="px-4 py-3.5">
                         <div className="flex items-center gap-2">
                           {booking.user?.avatar ? (
                             <img
@@ -182,16 +180,16 @@ export default function AdminBookings() {
                           </span>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 text-slate-600 text-xs truncate max-w-[120px]">
+                      <td data-label="Agency" className="px-4 py-3.5 text-slate-600 text-xs truncate max-w-[120px]">
                         {booking.agency?.name ?? '—'}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Status" className="px-4 py-3.5">
                         <StatusBadge status={booking.status} />
                       </td>
-                      <td className="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap">
+                      <td data-label="Amount" className="px-4 py-3.5 text-right font-semibold text-slate-900 whitespace-nowrap tabular">
                         {formatCurrency(booking.totalAmount, booking.currency)}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-500 whitespace-nowrap text-xs">
+                      <td data-label="Date" className="px-4 py-3.5 text-slate-500 whitespace-nowrap text-xs">
                         {formatDate(booking.createdAt)}
                       </td>
                     </tr>

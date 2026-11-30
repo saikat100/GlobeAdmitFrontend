@@ -3,7 +3,7 @@ import { Card, CardContent } from './Card'
 
 export function Skeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('animate-pulse rounded-md bg-slate-200/80', className)} />
+    <div aria-hidden="true" className={cn('animate-pulse motion-reduce:animate-none rounded-md bg-slate-200', className)} />
   )
 }
 

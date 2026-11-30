@@ -8,6 +8,9 @@ interface PaginationProps {
   className?: string
 }
 
+const btn =
+  'flex h-10 min-w-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-2 text-sm font-semibold text-slate-800 transition-colors hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:h-11 pointer-coarse:min-w-11'
+
 export function Pagination({ currentPage, totalPages, onPageChange, className }: PaginationProps) {
   if (totalPages <= 1) return null
 
@@ -19,30 +22,33 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
   }
 
   return (
-    <div className={cn('flex items-center justify-center gap-1', className)}>
+    <nav aria-label="Pagination" className={cn('flex flex-wrap items-center justify-center gap-1.5', className)}>
       <button
+        type="button"
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-700 hover:bg-indigo-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        className={btn}
         aria-label="Previous page"
       >
-        <ChevronLeft className="h-4 w-4" />
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
       </button>
 
       {getPages().map((page, i) =>
         page === '...' ? (
-          <span key={`ellipsis-${i}`} className="flex h-9 w-9 items-center justify-center text-slate-400 text-sm">
+          <span key={`ellipsis-${i}`} aria-hidden="true" className="flex h-10 w-8 items-center justify-center text-sm text-slate-600">
             …
           </span>
         ) : (
           <button
+            type="button"
             key={page}
             onClick={() => onPageChange(page as number)}
+            aria-current={page === currentPage ? 'page' : undefined}
+            aria-label={`Page ${page}`}
             className={cn(
-              'flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium transition-colors',
-              page === currentPage
-                ? 'bg-indigo-700 text-white font-code'
-                : 'border border-slate-300 text-slate-700 hover:bg-indigo-50'
+              btn,
+              'tabular',
+              page === currentPage && 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-700'
             )}
           >
             {page}
@@ -51,13 +57,14 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
       )}
 
       <button
+        type="button"
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-700 hover:bg-indigo-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+        className={btn}
         aria-label="Next page"
       >
-        <ChevronRight className="h-4 w-4" />
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </button>
-    </div>
+    </nav>
   )
 }

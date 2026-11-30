@@ -2,17 +2,18 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex items-center justify-center rounded-md px-2 py-0.5 text-xs font-semibold transition-colors',
+  'inline-flex items-center justify-center gap-1 rounded-sm px-2 py-0.5 text-xs font-semibold leading-5',
   {
     variants: {
       variant: {
         default: 'bg-slate-100 text-slate-800 ring-1 ring-inset ring-slate-200',
-        secondary: 'bg-slate-200 text-slate-700',
-        success: 'bg-emerald-100 text-emerald-800',
-        warning: 'bg-purple-100 text-purple-800',
-        danger: 'bg-red-100 text-red-800',
-        info: 'bg-indigo-100 text-indigo-800',
-        indigo: 'bg-indigo-100 text-indigo-800',
+        secondary: 'bg-slate-200 text-slate-800',
+        success: 'bg-success-100 text-success-900',
+        warning: 'bg-warning-100 text-warning-900',
+        danger: 'bg-danger-100 text-danger-900',
+        info: 'bg-info-100 text-info-900',
+        indigo: 'bg-indigo-100 text-indigo-900',
+        signal: 'bg-purple-500 text-slate-950',
       },
     },
     defaultVariants: { variant: 'default' },

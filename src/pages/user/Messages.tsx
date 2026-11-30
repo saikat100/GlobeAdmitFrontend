@@ -1,14 +1,17 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
-import { Send, MessageSquare, Building2 } from 'lucide-react'
+import { Send, MessageSquare, Building2, ArrowLeft } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
 import { StatusBadge } from '@/components/dashboard/StatusBadge'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { getBookings } from '@/api/booking.api'
 import { getMyChats, getOrCreateChat, getChatMessages, sendChatMessage, markChatRead } from '@/api/chat.api'
 import type { Booking, Chat, ChatMessage } from '@/types'
 import { formatDate, cn } from '@/lib/utils'
+import { SafeImage } from '@/components/brand/Placeholders'
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -32,43 +35,27 @@ function ConversationListItem({
   return (
     <button
       onClick={onSelect}
+      aria-current={isActive ? 'true' : undefined}
       className={cn(
-        'w-full text-left px-4 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors duration-150',
+        'w-full border-b border-slate-100 px-4 py-3 text-left transition-colors duration-150 last:border-0 hover:bg-slate-50',
         isActive && 'bg-indigo-50 hover:bg-indigo-50'
       )}
     >
       <div className="flex items-start gap-3">
-        {/* Avatar */}
-        {agencyLogo ? (
-          <img
-            src={agencyLogo}
-            alt={agencyName}
-            className="w-10 h-10 rounded-full object-cover border border-slate-200 flex-shrink-0"
-          />
-        ) : (
-          <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-            <Building2 className="w-5 h-5 text-indigo-500" />
-          </div>
-        )}
+        <SafeImage src={agencyLogo} alt="" className="h-10 w-10 flex-shrink-0 rounded-md border border-slate-200 object-cover" fallback={<><span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-indigo-700 text-white">
+            <Building2 className="h-5 w-5" aria-hidden="true" />
+          </span></>} />
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-1">
-            <p
-              className={cn(
-                'text-sm font-semibold truncate',
-                isActive ? 'text-indigo-900' : 'text-slate-900'
-              )}
-            >
-              {booking.service?.title ?? 'Service'}
-            </p>
-            {lastMessage && (
-              <span className="text-xs text-slate-400 flex-shrink-0">
-                {formatDate(lastMessage.createdAt)}
-              </span>
-            )}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-sm font-bold text-slate-900">{booking.service?.title ?? 'Service'}</p>
+            {lastMessage && <span className="flex-shrink-0 text-xs text-slate-600">{formatDate(lastMessage.createdAt)}</span>}
           </div>
-          <p className="text-xs text-slate-500 truncate mt-0.5">{agencyName}</p>
-          <p className="text-xs text-slate-400 truncate mt-0.5">
+          <p className="mt-0.5 flex items-center gap-2 truncate text-xs text-slate-700">
+            <span className="truncate">{agencyName}</span>
+            <span className="font-code flex-shrink-0 text-slate-600">{booking.bookingNumber}</span>
+          </p>
+          <p className="mt-0.5 truncate text-xs text-slate-600">
             {lastMessage
               ? `${lastMessage.senderId === currentUserId ? 'You: ' : ''}${lastMessage.content ?? ''}`
               : 'No messages yet'}
@@ -79,34 +66,21 @@ function ConversationListItem({
   )
 }
 
-function MessageBubble({
-  message,
-  isMine,
-}: {
-  message: ChatMessage
-  isMine: boolean
-}) {
+function MessageBubble({ message, isMine }: { message: ChatMessage; isMine: boolean }) {
   return (
     <div className={cn('flex', isMine ? 'justify-end' : 'justify-start')}>
       <div
         className={cn(
-          'max-w-[70%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
-          isMine
-            ? 'bg-indigo-600 text-white rounded-br-sm'
-            : 'bg-slate-100 text-slate-800 rounded-bl-sm'
+          'max-w-[85%] rounded-lg px-4 py-2.5 text-sm leading-relaxed sm:max-w-[70%]',
+          isMine ? 'rounded-br-none bg-indigo-700 text-white' : 'rounded-bl-none bg-slate-100 text-slate-900'
         )}
       >
-        <p>{message.content}</p>
-        <p
-          className={cn(
-            'text-xs mt-1',
-            isMine ? 'text-indigo-200 text-right' : 'text-slate-400 text-left'
-          )}
-        >
-          {new Date(message.createdAt).toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
+        <p className="whitespace-pre-wrap break-words">
+          <span className="sr-only">{isMine ? 'You: ' : 'Agency: '}</span>
+          {message.content}
+        </p>
+        <p className={cn('mt-1 text-xs', isMine ? 'text-right text-indigo-100' : 'text-left text-slate-600')}>
+          {new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
         </p>
       </div>
     </div>
@@ -206,39 +180,42 @@ export default function Messages() {
   const loading = bookingsLoading || chatsLoading
 
   return (
-    <div className="space-y-0">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Messages</h1>
-        <p className="text-sm text-slate-500 mt-1">Chat with agencies about your bookings</p>
+    <div>
+      <div className="mb-6 border-b border-slate-200 pb-5">
+        <h1 className="op-title text-3xl text-slate-950 sm:text-4xl">Messages</h1>
+        <p className="mt-1 text-sm text-slate-600">One thread per booking, with the agency handling it.</p>
       </div>
 
-      {/* Two-panel layout */}
-      <div className="flex rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden" style={{ height: 'calc(100vh - 240px)', minHeight: 480 }}>
-        {/* Left panel — conversation list */}
-        <div className="w-80 flex-shrink-0 border-r border-slate-200 flex flex-col">
-          <div className="px-4 py-3 border-b border-slate-100">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
-              Conversations
-            </p>
-          </div>
+      <div
+        className="flex overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card"
+        style={{ height: 'calc(100vh - 240px)', minHeight: 480 }}
+      >
+        {/* Conversation list: hidden on phones while a thread is open */}
+        <section
+          aria-label="Conversations"
+          className={cn(
+            'w-full flex-shrink-0 flex-col border-r border-slate-200 md:flex md:w-80',
+            selectedBooking ? 'hidden' : 'flex'
+          )}
+        >
+          <h2 className="border-b border-slate-100 px-4 py-3 font-display text-xs font-bold uppercase tracking-wider text-slate-700">
+            Conversations
+          </h2>
           <div className="flex-1 overflow-y-auto">
             {loading ? (
-              <div className="p-4 space-y-3 animate-pulse">
+              <div className="space-y-3 p-4" role="status" aria-label="Loading conversations">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div key={i} className="flex gap-3">
-                    <div className="w-10 h-10 rounded-full bg-slate-200" />
+                    <Skeleton className="h-10 w-10" />
                     <div className="flex-1 space-y-1.5 py-1">
-                      <div className="h-3 bg-slate-200 rounded w-3/4" />
-                      <div className="h-2.5 bg-slate-100 rounded w-1/2" />
+                      <Skeleton className="h-3 w-3/4" />
+                      <Skeleton className="h-2.5 w-1/2" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : bookings.length === 0 ? (
-              <div className="p-6 text-center">
-                <MessageSquare className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                <p className="text-xs text-slate-400">No bookings yet</p>
-              </div>
+              <EmptyState className="m-4" icon={MessageSquare} title="No conversations yet" description="Once you book a service, you can message the agency here." />
             ) : (
               bookings.map((booking) => (
                 <ConversationListItem
@@ -252,97 +229,85 @@ export default function Messages() {
               ))
             )}
           </div>
-        </div>
+        </section>
 
-        {/* Right panel */}
-        <div className="flex-1 flex flex-col min-w-0">
+        {/* Thread */}
+        <section aria-label="Conversation" className={cn('min-w-0 flex-1 flex-col md:flex', selectedBooking ? 'flex' : 'hidden')}>
           {selectedBooking === null ? (
-            // Empty state
-            <div className="flex-1 flex flex-col items-center justify-center gap-3 text-center p-8">
-              <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
-                <MessageSquare className="w-8 h-8 text-slate-400" />
-              </div>
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-md bg-slate-100 text-slate-600">
+                <MessageSquare className="h-6 w-6" aria-hidden="true" />
+              </span>
               <div>
-                <p className="text-sm font-semibold text-slate-700">Select a conversation</p>
-                <p className="text-xs text-slate-400 mt-1">
-                  Choose a booking from the list to start messaging
-                </p>
+                <p className="text-sm font-bold text-slate-800">Select a conversation</p>
+                <p className="mt-1 text-xs text-slate-600">Pick a booking from the list to read or send messages.</p>
               </div>
             </div>
           ) : (
             <>
-              {/* Header */}
-              <div className="px-5 py-3 border-b border-slate-100 flex items-center gap-3">
-                {selectedBooking.agency?.logo ? (
-                  <img
-                    src={selectedBooking.agency.logo}
-                    alt={selectedBooking.agency.name}
-                    className="w-9 h-9 rounded-full object-cover border border-slate-200"
-                  />
-                ) : (
-                  <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                    <Building2 className="w-4 h-4 text-indigo-500" />
-                  </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-slate-900 truncate">
-                    {selectedBooking.service?.title ?? 'Service'}
-                  </p>
-                  <p className="text-xs text-slate-500 truncate">
-                    {selectedBooking.agency?.name}
+              <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 sm:px-5">
+                <Button variant="ghost-neutral" size="icon" className="md:hidden" onClick={() => setSelectedBookingId(null)} aria-label="Back to conversations">
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-slate-900">{selectedBooking.service?.title ?? 'Service'}</p>
+                  <p className="truncate text-xs text-slate-600">
+                    {selectedBooking.agency?.name} <span className="font-code">{selectedBooking.bookingNumber}</span>
                   </p>
                 </div>
                 <StatusBadge status={selectedBooking.status} />
               </div>
 
-              {/* Messages area */}
-              <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-2">
+              <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-4" role="log" aria-live="polite" aria-label="Messages">
                 {loadingMessages ? (
-                  <div className="flex-1 flex items-center justify-center">
-                    <span className="inline-block w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                  <div className="flex flex-1 items-center justify-center" role="status">
+                    <span className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent motion-reduce:animate-none" />
+                    <span className="sr-only">Loading messages</span>
                   </div>
                 ) : !selectedChatId || (chatMessages[selectedChatId] ?? []).length === 0 ? (
-                  <div className="flex-1 flex flex-col items-center justify-center py-10 text-center">
-                    <MessageSquare className="w-8 h-8 text-slate-300 mb-2" />
-                    <p className="text-xs text-slate-400">No messages yet. Start the conversation!</p>
+                  <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
+                    <p className="text-sm text-slate-700">No messages yet. Say hello and ask what the agency needs from you.</p>
                   </div>
                 ) : (
                   (chatMessages[selectedChatId] ?? []).map((msg) => (
-                    <MessageBubble
-                      key={msg.id}
-                      message={msg}
-                      isMine={msg.senderId === currentUserId}
-                    />
+                    <MessageBubble key={msg.id} message={msg} isMine={msg.senderId === currentUserId} />
                   ))
                 )}
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Message input */}
-              <div className="px-4 py-3 border-t border-slate-100 flex items-end gap-2">
+              <form
+                className="flex items-end gap-2 border-t border-slate-100 px-4 py-3"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  handleSend()
+                }}
+              >
                 <div className="flex-1">
+                  <label htmlFor="message-input" className="sr-only">Message</label>
                   <Input
-                    placeholder="Type a message…"
+                    id="message-input"
+                    placeholder="Type a message"
                     value={messageText}
                     onChange={(e) => setMessageText(e.target.value)}
                     onKeyDown={handleKeyDown}
                     disabled={sendingMessage}
+                    autoComplete="off"
                   />
                 </div>
                 <Button
-                  size="md"
-                  onClick={handleSend}
+                  type="submit"
                   disabled={!messageText.trim() || sendingMessage || !selectedChatId}
                   isLoading={sendingMessage}
                   className="flex-shrink-0"
-                  leftIcon={!sendingMessage ? <Send className="w-4 h-4" /> : undefined}
+                  leftIcon={!sendingMessage ? <Send className="h-4 w-4" /> : undefined}
                 >
                   Send
                 </Button>
-              </div>
+              </form>
             </>
           )}
-        </div>
+        </section>
       </div>
     </div>
   )

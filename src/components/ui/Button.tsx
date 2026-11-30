@@ -44,32 +44,30 @@ const buttonVariants = cva(
         ].join(' '),
 
         destructive: [
-          'bg-red-600 text-white',
-          'shadow-[0_6px_14px_-4px_rgb(185_28_28/0.45)]',
-          'hover:bg-red-700',
+          'bg-danger-600 text-white',
+          'hover:bg-danger-700',
         ].join(' '),
 
         success: [
-          'bg-emerald-700 text-white',
-          'shadow-[0_6px_14px_-4px_rgb(4_120_87/0.45)]',
-          'hover:bg-emerald-800',
+          'bg-success-700 text-white',
+          'hover:bg-success-800',
         ].join(' '),
 
         warning: [
-          'bg-amber-400 text-slate-950',
-          'hover:bg-amber-300',
+          'bg-warning-400 text-slate-950',
+          'hover:bg-warning-300',
         ].join(' '),
 
         link: 'text-indigo-700 underline-offset-4 hover:underline p-0 h-auto',
       },
       size: {
-        xs:   'h-7  px-2.5 text-xs  gap-1',
-        sm:   'h-8  px-3   text-xs',
-        md:   'h-10 px-4   text-sm',
+        xs:   'h-7  px-2.5 text-xs  gap-1 pointer-coarse:min-h-11',
+        sm:   'h-8  px-3   text-xs pointer-coarse:min-h-11',
+        md:   'h-10 px-4   text-sm pointer-coarse:min-h-11',
         lg:   'h-11 px-5   text-sm',
         xl:   'h-12 px-6   text-base',
-        icon: 'h-9  w-9    text-sm',
-        'icon-sm': 'h-7 w-7 text-xs',
+        icon: 'h-9  w-9    text-sm pointer-coarse:min-h-11 pointer-coarse:min-w-11',
+        'icon-sm': 'h-7 w-7 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11',
         'icon-lg': 'h-11 w-11 text-base',
       },
     },

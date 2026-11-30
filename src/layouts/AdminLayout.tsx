@@ -14,11 +14,9 @@ import {
   ChevronDown,
   LogOut,
   User,
-  X,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { useLocation as useLocHook } from 'react-router-dom'
-import logo from '@/assets/logo.png'
+import Sidebar from '@/components/common/Sidebar'
 
 const sidebarItems = [
   { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
@@ -36,93 +34,6 @@ function buildBreadcrumb(pathname: string): string[] {
   return segments.map((seg) => seg.charAt(0).toUpperCase() + seg.slice(1))
 }
 
-function DarkSidebar({
-  mobileOpen,
-  onClose,
-}: {
-  mobileOpen: boolean
-  onClose: () => void
-}) {
-  const location = useLocHook()
-
-  const isActive = (href: string) => {
-    if (href === location.pathname) return true
-    if (href !== '/' && location.pathname.startsWith(href + '/')) return true
-    return false
-  }
-
-  const content = (
-    <div className="flex flex-col h-full bg-indigo-950">
-      {/* Sidebar header */}
-      <div className="flex items-center justify-between px-4 h-16 border-b border-indigo-800 flex-shrink-0">
-        <Link to="/admin" className="inline-flex items-center bg-white rounded-md px-2.5 py-1">
-          <img src={logo} alt="GlobeAdmit" className="h-7 w-auto" />
-        </Link>
-        <button
-          className="lg:hidden p-1 rounded-md text-indigo-200 hover:text-white"
-          onClick={onClose}
-          aria-label="Close sidebar"
-        >
-          <X size={20} />
-        </button>
-      </div>
-
-      {/* Nav */}
-      <nav className="flex-1 overflow-y-auto py-3 px-2">
-        <ul className="space-y-0.5">
-          {sidebarItems.map((item) => {
-            const Icon = item.icon
-            const active = isActive(item.href)
-            return (
-              <li key={item.href}>
-                <Link
-                  to={item.href}
-                  onClick={onClose}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors duration-150 ${
-                    active
-                      ? 'bg-purple-500 text-slate-950 font-semibold'
-                      : 'text-indigo-200 hover:bg-indigo-800 hover:text-white'
-                  }`}
-                >
-                  <Icon size={20} className="flex-shrink-0" />
-                  <span className="truncate">{item.label}</span>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </nav>
-    </div>
-  )
-
-  return (
-    <>
-      {/* Mobile overlay */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-slate-950/60 lg:hidden"
-          onClick={onClose}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Mobile drawer */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-out lg:hidden ${
-          mobileOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        {content}
-      </aside>
-
-      {/* Desktop sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:z-20 lg:w-64">
-        {content}
-      </aside>
-    </>
-  )
-}
-
 export default function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState(false)
@@ -138,8 +49,15 @@ export default function AdminLayout() {
         setDropdownOpen(false)
       }
     }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDropdownOpen(false)
+    }
     document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', handler)
+      document.removeEventListener('keydown', onKey)
+    }
   }, [])
 
   const initials = user?.name
@@ -153,78 +71,85 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <DarkSidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-indigo-800 focus:shadow-elevated"
+      >
+        Skip to content
+      </a>
+      <Sidebar items={sidebarItems} dark mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} />
 
       <div className="lg:pl-64 flex flex-col min-h-screen">
         {/* Header */}
-        <header className="sticky top-0 z-10 bg-indigo-950 border-b border-indigo-800 h-16 flex items-center gap-4 px-4 sm:px-6">
+        <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b border-slate-200 bg-white px-4 sm:px-6">
           <button
-            className="lg:hidden p-2 rounded-md text-indigo-200 hover:bg-indigo-800 hover:text-white transition-colors"
+            className="lg:hidden p-2 rounded-md text-slate-700 hover:bg-slate-100 transition-colors"
             onClick={() => setMobileOpen(true)}
-            aria-label="Open sidebar"
+            aria-label="Open navigation menu"
+            aria-expanded={mobileOpen}
           >
             <Menu size={22} />
           </button>
 
           {/* Title / breadcrumb */}
-          <div className="flex-1 hidden sm:flex items-center gap-1.5 text-sm text-indigo-200">
-            <span className="font-display text-white font-semibold text-base mr-2">Admin Panel</span>
-            {breadcrumbs.length > 0 && <span className="text-indigo-400">/</span>}
-            {breadcrumbs.map((crumb, idx) => (
+          <nav aria-label="Breadcrumb" className="hidden flex-1 items-center gap-1.5 text-sm text-slate-600 sm:flex">
+            <span className="font-display mr-2 text-base font-bold text-slate-950">Admin</span>
+            {breadcrumbs.slice(1).map((crumb, idx, arr) => (
               <span key={idx} className="flex items-center gap-1.5">
-                {idx > 0 && <span className="text-indigo-400">/</span>}
+                <span aria-hidden="true" className="text-slate-400">/</span>
                 <span
-                  className={
-                    idx === breadcrumbs.length - 1
-                      ? 'text-slate-200 font-medium'
-                      : 'text-slate-400'
-                  }
+                  aria-current={idx === arr.length - 1 ? 'page' : undefined}
+                  className={idx === arr.length - 1 ? 'font-semibold text-slate-900' : ''}
                 >
                   {crumb}
                 </span>
               </span>
             ))}
-          </div>
+          </nav>
 
           <div className="flex items-center gap-3 ml-auto">
-            <button className="relative p-2 rounded-md text-indigo-200 hover:bg-indigo-800 hover:text-white transition-colors">
-              <Bell size={20} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-purple-500" />
+            <button aria-label="Notifications" className="p-2 rounded-md text-slate-700 hover:bg-slate-100 transition-colors">
+              <Bell size={20} aria-hidden="true" />
             </button>
 
             <div ref={dropdownRef} className="relative">
               <button
-                className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-indigo-800 transition-colors"
+                className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
                 onClick={() => setDropdownOpen((o) => !o)}
+                aria-haspopup="menu"
+                aria-expanded={dropdownOpen}
+                aria-label="Account menu"
               >
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-purple-500 text-slate-950 text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-700 text-white text-xs font-semibold">
                   {initials}
                 </span>
-                <span className="hidden sm:block text-sm font-medium text-white max-w-[120px] truncate">
+                <span className="hidden sm:block text-sm font-semibold text-slate-900 max-w-[120px] truncate">
                   {user?.name ?? 'Admin'}
                 </span>
-                <ChevronDown size={16} className="text-indigo-200" />
+                <ChevronDown size={16} className="text-slate-600" aria-hidden="true" />
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-44 bg-white border border-slate-200 rounded-xl shadow-elevated py-1 z-50">
+                <div role="menu" className="absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-elevated py-1 z-50">
                   <div className="px-4 py-2 border-b border-slate-200">
-                    <p className="text-xs text-slate-500">Signed in as</p>
+                    <p className="text-xs text-slate-600">Signed in as</p>
                     <p className="text-sm font-medium text-slate-800 truncate">
                       {user?.email ?? ''}
                     </p>
                   </div>
                   <Link
                     to="/admin/settings"
-                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                    role="menuitem"
+                    className="flex min-h-11 items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
                     onClick={() => setDropdownOpen(false)}
                   >
                     <User size={16} />
-                    Profile
+                    Settings
                   </Link>
                   <hr className="my-1 border-slate-100" />
                   <button
-                    className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-700 hover:bg-red-50"
+                    role="menuitem"
+                    className="flex w-full items-center gap-2 px-4 py-2 text-sm text-danger-700 hover:bg-danger-50"
                     onClick={() => { setDropdownOpen(false); logout() }}
                   >
                     <LogOut size={16} />
@@ -236,7 +161,7 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 focus:outline-none">
           <Outlet />
         </main>
       </div>

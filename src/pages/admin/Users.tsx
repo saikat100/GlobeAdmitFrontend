@@ -7,20 +7,22 @@ import { PageHeader } from '@/components/admin/PageHeader'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/Input'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { getAdminUsers, updateUserStatus } from '@/api/admin.api'
 import { formatDate } from '@/lib/utils'
 import type { User } from '@/types'
 import { UserRole } from '@/types'
+import { SafeImage } from '@/components/brand/Placeholders'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
 function RoleBadge({ role }: { role: UserRole }) {
-  const map: Record<UserRole, { variant: 'indigo' | 'warning' | 'danger'; label: string }> = {
+  const map: Record<UserRole, { variant: 'indigo' | 'signal' | 'secondary'; label: string }> = {
     ['USER']: { variant: 'indigo', label: 'User' },
-    ['AGENCY']: { variant: 'warning', label: 'Agency' },
-    ['ADMIN']: { variant: 'danger', label: 'Admin' },
+    ['AGENCY']: { variant: 'signal', label: 'Agency' },
+    ['ADMIN']: { variant: 'secondary', label: 'Admin' },
   }
   const cfg = map[role] ?? { variant: 'indigo', label: role }
   return <Badge variant={cfg.variant}>{cfg.label}</Badge>
@@ -111,6 +113,7 @@ export default function AdminUsers() {
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1 min-w-0">
           <Input
+            aria-label="Search users"
             placeholder="Search by name or email…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -119,9 +122,10 @@ export default function AdminUsers() {
         </div>
 
         <select
+          aria-label="Filter by role"
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-w-[140px]"
+          className="h-10 min-w-[150px] rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
         >
           <option value="ALL">All Roles</option>
           <option value="USER">User</option>
@@ -130,9 +134,10 @@ export default function AdminUsers() {
         </select>
 
         <select
+          aria-label="Filter by status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-w-[140px]"
+          className="h-10 min-w-[150px] rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
         >
           <option value="ALL">All Status</option>
           <option value="Active">Active</option>
@@ -146,7 +151,7 @@ export default function AdminUsers() {
           {loading ? (
             <div className="divide-y divide-slate-100">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse">
+                <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse motion-reduce:animate-none">
                   <div className="w-9 h-9 rounded-full bg-slate-200 flex-shrink-0" />
                   <div className="flex-1 space-y-1.5">
                     <div className="h-3.5 bg-slate-200 rounded w-1/3" />
@@ -158,57 +163,46 @@ export default function AdminUsers() {
               ))}
             </div>
           ) : users.length === 0 ? (
-            <div className="py-16 text-center">
-              <UsersIcon className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm">No users found.</p>
-            </div>
+            <EmptyState icon={UsersIcon} title="No users found" description="Adjust the search or filters." />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="overflow-x-auto" role="region" aria-label="Users table" tabIndex={0}>
+              <table className="stack-table w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left bg-slate-50">
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">User</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Email</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Role</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Joined</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-left">
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">User</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Email</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Role</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Status</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Joined</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-slate-100">
                   {users.map((user) => (
-                    <tr key={user.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-5 py-3.5">
+                    <tr key={user.id} className="hover:bg-indigo-50/60 transition-colors">
+                      <td data-label="User" className="px-4 py-3.5">
                         <div className="flex items-center gap-2.5">
-                          {user.avatar ? (
-                            <img
-                              src={user.avatar}
-                              alt={user.name}
-                              className="w-9 h-9 rounded-full object-cover border border-slate-200 flex-shrink-0"
-                            />
-                          ) : (
-                            <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                              <span className="text-xs font-bold text-indigo-600">
+                          <SafeImage src={user.avatar} alt={user.name} className="w-9 h-9 rounded-full object-cover border border-slate-200 flex-shrink-0" fallback={<><div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                              <span className="text-xs font-bold text-indigo-700">
                                 {user.name.charAt(0).toUpperCase()}
                               </span>
-                            </div>
-                          )}
+                            </div></>} />
                           <span className="font-medium text-slate-800 truncate max-w-[140px]">
                             {user.name}
                           </span>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 text-slate-600 text-xs">{user.email}</td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Email" className="px-4 py-3.5 text-slate-600 text-xs">{user.email}</td>
+                      <td data-label="Role" className="px-4 py-3.5">
                         <RoleBadge role={user.role} />
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Status" className="px-4 py-3.5">
                         <StatusBadge active={user.isActive} />
                       </td>
-                      <td className="px-5 py-3.5 text-slate-500 whitespace-nowrap text-xs">
+                      <td data-label="Joined" className="px-4 py-3.5 text-slate-500 whitespace-nowrap text-xs">
                         {formatDate(user.createdAt)}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="" className="px-4 py-3.5">
                         {user.isActive ? (
                           <Button
                             size="sm"

@@ -2,16 +2,12 @@ import { useRef, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
   ArrowLeft,
-  Calendar,
   FileText,
   Upload,
   Mail,
   Phone,
-  Hash,
-  CreditCard,
   Check,
   Clock,
-  User as UserIcon,
   CheckCircle,
   PlayCircle,
   Flag,
@@ -19,21 +15,23 @@ import {
 import { useApi } from '@/hooks/useApi'
 import { StatusBadge } from '@/components/dashboard/StatusBadge'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
-import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { Avatar } from '@/components/ui/Avatar'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { Section, Row } from './parts'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { getBookingById, updateBookingStatus } from '@/api/booking.api'
 import type { Booking, BookingDocument } from '@/types'
 import { BookingStatus, PaymentStatus } from '@/types'
 import { formatDate, formatCurrency, cn } from '@/lib/utils'
-import apiClient from '@/api/client'
+import { uploadBookingDocument } from '@/api/document.api'
 
 // ─── Status Timeline ──────────────────────────────────────────────────────────
 
 const TIMELINE_STEPS = [
   { status: 'PENDING', label: 'Pending', icon: Clock },
   { status: 'CONFIRMED', label: 'Confirmed', icon: Check },
-  { status: 'IN_PROGRESS', label: 'In Progress', icon: Clock },
+  { status: 'IN_PROGRESS', label: 'In progress', icon: Clock },
   { status: 'COMPLETED', label: 'Completed', icon: Check },
 ] as const
 
@@ -51,56 +49,45 @@ function getStepIndex(status: BookingStatus): number {
 
 function StatusTimeline({ status }: { status: BookingStatus }) {
   const activeIdx = getStepIndex(status)
-  const isCancelled = status === 'CANCELLED'
+  const isStopped = status === 'CANCELLED' || status === 'REJECTED' || status === 'REFUNDED'
 
   return (
-    <div className="w-full">
-      <div className="flex items-center">
+    <div>
+      <ol className="grid grid-cols-4 gap-1.5" aria-label="Booking progress">
         {TIMELINE_STEPS.map((step, idx) => {
-          const isDone = !isCancelled && idx < activeIdx
-          const isCurrent = !isCancelled && idx === activeIdx
-
+          const isDone = !isStopped && idx < activeIdx
+          const isCurrent = !isStopped && idx === activeIdx
           return (
-            <div key={step.status} className="flex-1 flex items-center">
-              <div className="flex flex-col items-center flex-shrink-0">
-                <div
-                  className={cn(
-                    'w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors',
-                    isDone
-                      ? 'bg-indigo-600 border-indigo-600 text-white'
-                      : isCurrent
-                      ? 'bg-white border-indigo-600 text-indigo-600'
-                      : 'bg-white border-slate-200 text-slate-300'
-                  )}
-                >
-                  {isDone ? <Check className="w-4 h-4" /> : <step.icon className="w-4 h-4" />}
-                </div>
-                <span
-                  className={cn(
-                    'text-xs mt-1.5 font-medium whitespace-nowrap',
-                    isCurrent ? 'text-indigo-600' : isDone ? 'text-slate-600' : 'text-slate-400'
-                  )}
-                >
-                  {step.label}
-                </span>
-              </div>
-              {idx < TIMELINE_STEPS.length - 1 && (
-                <div
-                  className={cn(
-                    'flex-1 h-0.5 mx-2 mb-5 rounded transition-colors',
-                    idx < activeIdx && !isCancelled ? 'bg-indigo-600' : 'bg-slate-200'
-                  )}
-                />
-              )}
-            </div>
+            <li
+              key={step.status}
+              aria-current={isCurrent ? 'step' : undefined}
+              className="min-w-0"
+            >
+              <div
+                className={cn(
+                  'h-2 rounded-sm',
+                  isDone ? 'bg-indigo-700' : isCurrent ? 'bg-purple-500' : 'bg-slate-200'
+                )}
+                aria-hidden="true"
+              />
+              <p
+                className={cn(
+                  'mt-2 flex items-center gap-1 text-xs font-semibold leading-tight',
+                  isCurrent ? 'text-slate-950' : isDone ? 'text-indigo-800' : 'text-slate-600'
+                )}
+              >
+                {isDone && <Check className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />}
+                <span>{step.label}</span>
+                <span className="sr-only">{isDone ? ' (done)' : isCurrent ? ' (current)' : ' (upcoming)'}</span>
+              </p>
+            </li>
           )
         })}
-      </div>
-      {isCancelled && (
-        <div className="mt-3 flex items-center gap-2 text-red-700 text-xs font-medium">
-          <div className="w-2 h-2 rounded-full bg-red-500" />
-          This booking was cancelled
-        </div>
+      </ol>
+      {isStopped && (
+        <p className="mt-3 text-sm font-semibold text-danger-700">
+          This booking is {status.toLowerCase()}; no further stages will run.
+        </p>
       )}
     </div>
   )
@@ -183,12 +170,7 @@ export default function AgencyBookingDetail() {
     if (!uploadFile || !booking) return
     setUploading(true)
     try {
-      const formData = new FormData()
-      formData.append('file', uploadFile)
-      formData.append('bookingId', String(booking.id))
-      await apiClient.post(`/bookings/${booking.id}/documents`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
+      await uploadBookingDocument(booking.id, uploadFile)
       setUploadFile(null)
       if (fileInputRef.current) fileInputRef.current.value = ''
       refetch()
@@ -211,14 +193,12 @@ export default function AgencyBookingDetail() {
 
   if (loading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-6 w-24 bg-slate-200 rounded" />
-        <div className="grid lg:grid-cols-2 gap-6">
+      <div className="space-y-6" aria-busy="true" aria-label="Loading booking">
+        <div className="h-6 w-32 animate-pulse rounded bg-slate-200 motion-reduce:animate-none" />
+        <div className="h-28 animate-pulse rounded-xl bg-slate-200 motion-reduce:animate-none" />
+        <div className="grid gap-6 lg:grid-cols-2">
           {[1, 2].map((i) => (
-            <div key={i} className="space-y-4">
-              <div className="bg-white rounded-xl border border-slate-200 p-5 h-40" />
-              <div className="bg-white rounded-xl border border-slate-200 p-5 h-32" />
-            </div>
+            <div key={i} className="h-64 animate-pulse rounded-xl bg-slate-100 motion-reduce:animate-none" />
           ))}
         </div>
       </div>
@@ -227,12 +207,12 @@ export default function AgencyBookingDetail() {
 
   if (!booking) {
     return (
-      <div className="text-center py-20">
-        <p className="text-slate-500">Booking not found.</p>
-        <Link to="/agency/bookings" className="mt-4 inline-block text-indigo-600 text-sm font-medium">
-          Back to bookings
-        </Link>
-      </div>
+      <EmptyState
+        icon={FileText}
+        title="Booking not found"
+        description="It may have been removed, or it does not belong to your agency."
+        action={undefined}
+      />
     )
   }
 
@@ -241,308 +221,215 @@ export default function AgencyBookingDetail() {
 
   return (
     <div className="space-y-6">
-      {/* Back */}
       <Link
         to="/agency/bookings"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 font-medium transition-colors"
+        className="touch-link inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:underline underline-offset-4"
       >
-        <ArrowLeft className="w-4 h-4" />
-        Back to Bookings
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Back to bookings
       </Link>
 
-      <div className="grid lg:grid-cols-2 gap-6 items-start">
-        {/* ── Left Column ─────────────────────────────────────────────────── */}
-        <div className="space-y-5">
-          {/* Header card */}
-          <Card>
-            <CardBody className="space-y-4">
-              <div className="flex items-start justify-between gap-3 flex-wrap">
-                <h2 className="text-lg font-bold text-slate-900 leading-tight">
-                  {service?.title ?? 'Booking'}
-                </h2>
-                <StatusBadge status={booking.status} />
-              </div>
-              <div className="flex items-center gap-2 text-sm text-slate-500">
-                <Hash className="w-4 h-4 flex-shrink-0" />
-                <span className="font-mono tracking-widest text-slate-700">{booking.bookingNumber}</span>
-              </div>
-            </CardBody>
-          </Card>
+      {/* Tag header: ref, service, stage, amount */}
+      <header className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="font-code inline-block rounded-sm bg-indigo-700 px-2 py-0.5 text-xs text-white">
+              {booking.bookingNumber}
+            </p>
+            <h1 className="mt-2 font-display text-2xl font-extrabold leading-tight text-slate-950 sm:text-3xl">
+              {service?.title ?? 'Booking'}
+            </h1>
+          </div>
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <StatusBadge status={booking.status} />
+            <p className="font-display text-2xl font-extrabold text-slate-950 tabular">
+              {formatCurrency(booking.totalAmount, booking.currency)}
+            </p>
+          </div>
+        </div>
+        <div className="mt-5 border-t border-slate-100 pt-5">
+          <StatusTimeline status={booking.status} />
+        </div>
+      </header>
 
-          {/* Timeline */}
-          <Card>
-            <CardHeader>
-              <h3 className="text-sm font-semibold text-slate-700">Status Timeline</h3>
-            </CardHeader>
-            <CardBody>
-              <StatusTimeline status={booking.status} />
-            </CardBody>
-          </Card>
-
-          {/* Client Info */}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        {/* Left column */}
+        <div className="space-y-6">
           {user && (
-            <Card>
-              <CardHeader>
-                <h3 className="text-sm font-semibold text-slate-700">Client Information</h3>
-              </CardHeader>
-              <CardBody className="space-y-4">
-                <div className="flex items-center gap-3">
-                  {user.avatar ? (
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="w-12 h-12 rounded-full object-cover border border-slate-200"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                      <UserIcon className="w-5 h-5 text-indigo-600" />
-                    </div>
-                  )}
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">{user.name}</p>
-                    <p className="text-xs text-slate-500">Client</p>
-                  </div>
-                </div>
-                <div className="space-y-2 text-sm">
+            <Section title="Client">
+              <div className="flex items-center gap-3">
+                <Avatar src={user.avatar} name={user.name} size="lg" />
+                <p className="font-semibold text-slate-950">{user.name}</p>
+              </div>
+              <div className="mt-4 flex flex-col items-start gap-1 text-sm">
+                <a
+                  href={`mailto:${user.email}`}
+                  className="touch-link flex items-center gap-2 break-all text-indigo-700 hover:underline underline-offset-4"
+                >
+                  <Mail className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                  {user.email}
+                </a>
+                {user.phone && (
                   <a
-                    href={`mailto:${user.email}`}
-                    className="flex items-center gap-2 text-slate-600 hover:text-indigo-600 transition-colors"
+                    href={`tel:${user.phone}`}
+                    className="touch-link flex items-center gap-2 text-indigo-700 hover:underline underline-offset-4"
                   >
-                    <Mail className="w-4 h-4 text-slate-400" />
-                    {user.email}
+                    <Phone className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                    {user.phone}
                   </a>
-                  {user.phone && (
-                    <a
-                      href={`tel:${user.phone}`}
-                      className="flex items-center gap-2 text-slate-600 hover:text-indigo-600 transition-colors"
-                    >
-                      <Phone className="w-4 h-4 text-slate-400" />
-                      {user.phone}
-                    </a>
-                  )}
-                </div>
-              </CardBody>
-            </Card>
+                )}
+              </div>
+            </Section>
           )}
 
-          {/* Booking Info */}
-          <Card>
-            <CardHeader>
-              <h3 className="text-sm font-semibold text-slate-700">Booking Details</h3>
-            </CardHeader>
-            <CardBody className="space-y-3 text-sm">
-              {booking.scheduledDate && (
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-slate-500">
-                    <Calendar className="w-4 h-4" />
-                    Scheduled
-                  </div>
-                  <span className="font-medium text-slate-800">{formatDate(booking.scheduledDate)}</span>
-                </div>
-              )}
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-slate-500">Created</span>
-                <span className="font-medium text-slate-800">{formatDate(booking.createdAt)}</span>
-              </div>
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-slate-500">Priority</span>
-                <Badge variant={
-                  booking.priority === 'URGENT' ? 'danger' :
-                  booking.priority === 'HIGH' ? 'warning' :
-                  booking.priority === 'NORMAL' ? 'info' : 'default'
-                }>
+          <Section title="Booking details">
+            <dl className="divide-y divide-slate-100">
+              {booking.scheduledDate && <Row label="Scheduled">{formatDate(booking.scheduledDate)}</Row>}
+              <Row label="Created">{formatDate(booking.createdAt)}</Row>
+              <Row label="Priority">
+                <Badge
+                  variant={
+                    booking.priority === 'URGENT' ? 'danger' :
+                    booking.priority === 'HIGH' ? 'warning' :
+                    booking.priority === 'NORMAL' ? 'info' : 'default'
+                  }
+                >
                   {booking.priority}
                 </Badge>
+              </Row>
+            </dl>
+            {booking.notes && (
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <h3 className="font-display text-[11px] font-bold uppercase tracking-wider text-slate-700">Client notes</h3>
+                <p className="mt-1 max-w-prose text-sm leading-relaxed text-slate-800">{booking.notes}</p>
               </div>
-              {booking.notes && (
-                <div className="pt-2 border-t border-slate-100">
-                  <p className="text-xs text-slate-400 uppercase tracking-wide font-medium mb-1">Notes</p>
-                  <p className="text-slate-700 leading-relaxed">{booking.notes}</p>
-                </div>
-              )}
-              {booking.cancellationReason && (
-                <div className="pt-2 border-t border-slate-100">
-                  <p className="text-xs text-slate-400 uppercase tracking-wide font-medium mb-1">Cancellation Reason</p>
-                  <p className="text-slate-700 leading-relaxed">{booking.cancellationReason}</p>
-                </div>
-              )}
-            </CardBody>
-          </Card>
+            )}
+            {booking.cancellationReason && (
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <h3 className="font-display text-[11px] font-bold uppercase tracking-wider text-slate-700">Cancellation reason</h3>
+                <p className="mt-1 max-w-prose text-sm leading-relaxed text-slate-800">{booking.cancellationReason}</p>
+              </div>
+            )}
+          </Section>
         </div>
 
-        {/* ── Right Column ────────────────────────────────────────────────── */}
-        <div className="space-y-5">
-          {/* Status Actions */}
+        {/* Right column */}
+        <div className="space-y-6">
           {nextAction && (
-            <Card>
-              <CardHeader>
-                <h3 className="text-sm font-semibold text-slate-700">Booking Actions</h3>
-              </CardHeader>
-              <CardBody>
-                <p className="text-sm text-slate-500 mb-4">
-                  Update the booking status as work progresses.
-                </p>
-                <Button
-                  variant={nextAction.variant}
-                  leftIcon={<nextAction.icon className="w-4 h-4" />}
-                  onClick={() => setActionTarget(nextAction)}
-                  className="w-full"
-                >
-                  {nextAction.label}
-                </Button>
-              </CardBody>
-            </Card>
+            <Section title="Next step">
+              <p className="mb-4 text-sm text-slate-700">Update the booking stage as work progresses. The client is notified.</p>
+              <Button
+                variant={nextAction.variant}
+                leftIcon={<nextAction.icon className="h-4 w-4" aria-hidden="true" />}
+                onClick={() => setActionTarget(nextAction)}
+                className="w-full sm:w-auto"
+              >
+                {nextAction.label}
+              </Button>
+            </Section>
           )}
 
-          {/* Payment */}
-          <Card>
-            <CardHeader>
-              <h3 className="text-sm font-semibold text-slate-700">Payment</h3>
-            </CardHeader>
-            <CardBody className="space-y-3 text-sm">
-              {payment ? (
-                <>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-slate-500">
-                      <CreditCard className="w-4 h-4" />
-                      Method
-                    </div>
-                    <span className="font-medium text-slate-800 capitalize">
-                      {payment.method.replace(/_/g, ' ').toLowerCase()}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Amount</span>
-                    <span className="font-bold text-slate-900">
-                      {formatCurrency(payment.amount, payment.currency)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Status</span>
+          <Section title="Payment">
+            {payment ? (
+              <>
+                <dl className="divide-y divide-slate-100">
+                  <Row label="Method">
+                    <span className="capitalize">{payment.method.replace(/_/g, ' ').toLowerCase()}</span>
+                  </Row>
+                  <Row label="Amount">
+                    <span className="tabular">{formatCurrency(payment.amount, payment.currency)}</span>
+                  </Row>
+                  <Row label="Status">
                     <PaymentStatusBadge status={payment.status} />
-                  </div>
-                  {payment.paidAt && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Paid on</span>
-                      <span className="font-medium text-slate-800">{formatDate(payment.paidAt)}</span>
-                    </div>
-                  )}
-                  {payment.transactionId && (
-                    <div className="pt-2 border-t border-slate-100 text-xs text-slate-400">
-                      Txn: <span className="font-mono">{payment.transactionId}</span>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <p className="text-slate-400">No payment information available.</p>
-              )}
-            </CardBody>
-          </Card>
+                  </Row>
+                  {payment.paidAt && <Row label="Paid on">{formatDate(payment.paidAt)}</Row>}
+                </dl>
+                {payment.transactionId && (
+                  <p className="mt-3 text-xs text-slate-600">
+                    Transaction <span className="font-code text-slate-800">{payment.transactionId}</span>
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="text-sm text-slate-700">No payment recorded for this booking yet.</p>
+            )}
+          </Section>
 
-          {/* Documents */}
-          <Card>
-            <CardHeader>
-              <h3 className="text-sm font-semibold text-slate-700">Documents</h3>
-            </CardHeader>
-            <CardBody className="space-y-4">
-              {documents.length > 0 ? (
-                <ul className="space-y-2">
-                  {documents.map((doc: BookingDocument) => (
-                    <li
-                      key={doc.id}
-                      className="flex items-center justify-between gap-3 bg-slate-50 rounded-lg px-3 py-2"
+          <Section title="Documents">
+            {documents.length > 0 ? (
+              <ul className="divide-y divide-slate-100">
+                {documents.map((doc: BookingDocument) => (
+                  <li key={doc.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0">
+                    <span className="flex min-w-0 items-center gap-2 text-sm text-slate-900">
+                      <FileText className="h-4 w-4 flex-shrink-0 text-slate-600" aria-hidden="true" />
+                      <span className="truncate">{doc.name}</span>
+                    </span>
+                    <a
+                      href={doc.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`View ${doc.name} (opens in a new tab)`}
+                      className="touch-link flex-shrink-0 text-sm font-semibold text-indigo-700 hover:underline underline-offset-4"
                     >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <FileText className="w-4 h-4 text-slate-400 flex-shrink-0" />
-                        <span className="text-sm text-slate-700 truncate">{doc.name}</span>
-                      </div>
-                      <a
-                        href={doc.fileUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs text-indigo-600 hover:text-indigo-700 font-medium flex-shrink-0"
-                      >
-                        View
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-slate-400">No documents uploaded.</p>
-              )}
+                      View
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-slate-700">No documents uploaded yet.</p>
+            )}
 
-              {/* Upload */}
-              <div className="pt-3 border-t border-slate-100 space-y-3">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  className="hidden"
-                  onChange={handleFileChange}
-                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                />
-                {uploadFile ? (
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm text-slate-700 truncate flex-1">{uploadFile.name}</span>
-                    <Button
-                      size="sm"
-                      onClick={handleUpload}
-                      isLoading={uploading}
-                      leftIcon={<Upload className="w-3.5 h-3.5" />}
-                    >
-                      Upload
-                    </Button>
-                    <button
-                      onClick={() => {
-                        setUploadFile(null)
-                        if (fileInputRef.current) fileInputRef.current.value = ''
-                      }}
-                      className="text-slate-400 hover:text-slate-600 text-xs"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ) : (
+            <div className="mt-4 border-t border-slate-100 pt-4">
+              <input
+                ref={fileInputRef}
+                id="agency-doc-upload"
+                type="file"
+                className="sr-only"
+                onChange={handleFileChange}
+                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                aria-label="Choose a document to upload (PDF, DOC, DOCX, PNG or JPEG)"
+              />
+              {uploadFile ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="min-w-0 flex-1 truncate text-sm text-slate-900">{uploadFile.name}</span>
+                  <Button
+                    size="sm"
+                    onClick={handleUpload}
+                    isLoading={uploading}
+                    leftIcon={<Upload className="h-3.5 w-3.5" aria-hidden="true" />}
+                  >
+                    Upload
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost-neutral"
+                    onClick={() => {
+                      setUploadFile(null)
+                      if (fileInputRef.current) fileInputRef.current.value = ''
+                    }}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              ) : (
+                <>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => fileInputRef.current?.click()}
-                    leftIcon={<Upload className="w-3.5 h-3.5" />}
+                    leftIcon={<Upload className="h-3.5 w-3.5" aria-hidden="true" />}
                   >
-                    Upload Document
+                    Upload document
                   </Button>
-                )}
-              </div>
-            </CardBody>
-          </Card>
-
-          {/* Service Summary */}
-          {service && (
-            <Card>
-              <CardHeader>
-                <h3 className="text-sm font-semibold text-slate-700">Service</h3>
-              </CardHeader>
-              <CardBody className="space-y-3 text-sm">
-                {service.thumbnail && (
-                  <img
-                    src={service.thumbnail}
-                    alt={service.title}
-                    className="w-full h-32 object-cover rounded-lg border border-slate-100"
-                  />
-                )}
-                <p className="font-semibold text-slate-900">{service.title}</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Amount</span>
-                  <span className="font-bold text-slate-900">
-                    {formatCurrency(booking.totalAmount, booking.currency)}
-                  </span>
-                </div>
-              </CardBody>
-            </Card>
-          )}
+                  <p className="mt-2 text-xs text-slate-600">PDF, DOC, DOCX, PNG or JPEG.</p>
+                </>
+              )}
+            </div>
+          </Section>
         </div>
       </div>
 
-      {/* Status action confirm */}
       {actionTarget && (
         <ConfirmDialog
           open={!!actionTarget}

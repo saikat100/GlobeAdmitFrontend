@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Modal } from '@/components/ui/Modal'
 import { Input } from '@/components/ui/Input'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { ToggleSwitch } from '@/components/admin/ToggleSwitch'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import {
   getAdminBanners,
@@ -19,6 +21,7 @@ import {
   toggleBannerActive,
 } from '@/api/admin.api'
 import type { Banner } from '@/types'
+import { SafeImage } from '@/components/brand/Placeholders'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -46,46 +49,15 @@ type BannerFormValues = z.output<typeof bannerSchema>
 // ─── Position Badge ────────────────────────────────────────────────────────────
 
 function PositionBadge({ position }: { position: string }) {
-  const map: Record<string, { variant: 'indigo' | 'info' | 'warning' }> = {
+  const map: Record<string, { variant: 'indigo' | 'info' | 'signal' }> = {
     HOME_HERO: { variant: 'indigo' },
     HOME_MID: { variant: 'info' },
-    SERVICES_TOP: { variant: 'warning' },
+    SERVICES_TOP: { variant: 'signal' },
   }
   const cfg = map[position] ?? { variant: 'indigo' }
   const label =
     POSITION_OPTIONS.find((p) => p.value === position)?.label ?? position
   return <Badge variant={cfg.variant}>{label}</Badge>
-}
-
-// ─── Toggle Switch ─────────────────────────────────────────────────────────────
-
-function ToggleSwitch({
-  checked,
-  onChange,
-  disabled,
-}: {
-  checked: boolean
-  onChange: (v: boolean) => void
-  disabled?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed ${
-        checked ? 'bg-indigo-600' : 'bg-slate-200'
-      }`}
-    >
-      <span
-        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-          checked ? 'translate-x-4' : 'translate-x-0'
-        }`}
-      />
-    </button>
-  )
 }
 
 // ─── Banner Form Modal ─────────────────────────────────────────────────────────
@@ -197,12 +169,15 @@ function BannerFormModal({ open, onClose, onSaved, editBanner }: BannerFormModal
           {...register('link')}
         />
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="w-full">
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Position</label>
+            <label htmlFor="banner-position" className="block text-sm font-semibold text-slate-800 mb-1.5">Position</label>
             <select
+              id="banner-position"
+              aria-invalid={errors.position ? true : undefined}
+              aria-describedby={errors.position ? 'banner-position-error' : undefined}
               {...register('position')}
-              className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
             >
               {POSITION_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -211,7 +186,7 @@ function BannerFormModal({ open, onClose, onSaved, editBanner }: BannerFormModal
               ))}
             </select>
             {errors.position && (
-              <p className="mt-1 text-xs text-red-700">{errors.position.message}</p>
+              <p id="banner-position-error" role="alert" className="mt-1 text-xs font-medium text-danger-700">{errors.position.message}</p>
             )}
           </div>
 
@@ -225,12 +200,13 @@ function BannerFormModal({ open, onClose, onSaved, editBanner }: BannerFormModal
           />
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <ToggleSwitch
+            label="Banner is active"
             checked={isActive}
             onChange={(v) => setValue('isActive', v)}
           />
-          <label className="text-sm font-medium text-slate-700">Active</label>
+          <span className="text-sm font-semibold text-slate-800">{isActive ? 'Active: shown on the site' : 'Inactive: hidden'}</span>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
@@ -307,7 +283,7 @@ export default function AdminBanners() {
           {loading ? (
             <div className="divide-y divide-slate-100">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse">
+                <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse motion-reduce:animate-none">
                   <div className="w-16 h-10 rounded-lg bg-slate-200 flex-shrink-0" />
                   <div className="flex-1 space-y-1.5">
                     <div className="h-3.5 bg-slate-200 rounded w-1/3" />
@@ -319,70 +295,58 @@ export default function AdminBanners() {
               ))}
             </div>
           ) : banners.length === 0 ? (
-            <div className="py-16 text-center">
-              <ImageIcon className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm">No banners created yet.</p>
-              <Button size="sm" className="mt-4" onClick={openCreate} leftIcon={<Plus className="w-4 h-4" />}>
-                Create first banner
-              </Button>
-            </div>
+            <EmptyState icon={ImageIcon} title="No banners created yet" description="Banners appear in the position you choose on the public site." action={{ label: 'Create first banner', onClick: openCreate }} />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="overflow-x-auto" role="region" aria-label="Banners table" tabIndex={0}>
+              <table className="stack-table w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left bg-slate-50">
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Image</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Title</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Position</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Active</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Sort</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-left">
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Image</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Title</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Position</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Active</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Sort</th>
+                    <th scope="col" className="px-4 py-3 text-left font-display text-xs font-bold uppercase tracking-wider text-slate-700 whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-slate-100">
                   {banners.map((banner) => (
-                    <tr key={banner.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-5 py-3.5">
-                        {banner.image ? (
-                          <img
-                            src={banner.image}
-                            alt={banner.title}
-                            className="w-20 h-12 rounded-lg object-cover border border-slate-200 flex-shrink-0"
-                          />
-                        ) : (
-                          <div className="w-20 h-12 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0">
-                            <ImageIcon className="w-5 h-5 text-slate-400" />
-                          </div>
-                        )}
+                    <tr key={banner.id} className="hover:bg-indigo-50/60 transition-colors">
+                      <td data-label="Image" className="px-4 py-3.5">
+                        <SafeImage src={banner.image} alt={banner.title} className="w-20 h-12 rounded-lg object-cover border border-slate-200 flex-shrink-0" fallback={<><div className="w-20 h-12 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0">
+                            <ImageIcon className="w-5 h-5 text-slate-600" aria-hidden="true" />
+                          </div></>} />
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Title" className="px-4 py-3.5">
                         <div>
                           <span className="font-medium text-slate-800 block">{banner.title}</span>
                           {banner.subtitle && (
-                            <span className="text-xs text-slate-400 truncate max-w-[200px] block">
+                            <span className="text-xs text-slate-600 truncate max-w-[200px] block">
                               {banner.subtitle}
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Position" className="px-4 py-3.5">
                         <PositionBadge position={banner.position} />
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="Active" className="px-4 py-3.5">
                         <ToggleSwitch
+                          label={`Active: ${banner.title}`}
                           checked={banner.isActive}
                           onChange={() => handleToggleActive(banner)}
                           disabled={actionLoading === banner.id}
                         />
                       </td>
-                      <td className="px-5 py-3.5 text-slate-600 font-mono text-sm">
+                      <td data-label="Sort" className="px-4 py-3.5 text-slate-800 font-code text-sm">
                         {banner.sortOrder}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td data-label="" className="px-4 py-3.5">
                         <div className="flex items-center gap-1.5">
                           <Button
                             size="sm"
                             variant="ghost"
+                            aria-label={`Edit ${banner.title}`}
                             onClick={() => openEdit(banner)}
                             leftIcon={<Edit2 className="w-3.5 h-3.5" />}
                           >
@@ -391,9 +355,10 @@ export default function AdminBanners() {
                           <Button
                             size="sm"
                             variant="ghost"
+                            aria-label={`Delete ${banner.title}`}
                             onClick={() => setDeleteTarget(banner)}
-                            leftIcon={<Trash2 className="w-3.5 h-3.5 text-red-700" />}
-                            className="text-red-700 hover:bg-red-50"
+                            leftIcon={<Trash2 className="w-3.5 h-3.5 text-danger-700" />}
+                            className="text-danger-700 hover:bg-danger-50"
                           >
                             Delete
                           </Button>

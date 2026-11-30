@@ -11,7 +11,8 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/utils'
-import logo from '@/assets/logo.png'
+import { Wordmark } from '@/components/brand/Wordmark'
+import { SafeImage } from '@/components/brand/Placeholders'
 
 const navLinks = [
   { label: 'Home', href: '/' },
@@ -63,14 +64,12 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-[68px]">
 
           {/* Logo */}
-          <Link to="/" className="tag-wrap is-flat flex items-center flex-shrink-0">
-            <span className="tag tag-flat flex items-center px-3 py-1.5 rounded-sm">
-              <img src={logo} alt="GlobeAdmit" className="h-8 w-auto" />
-            </span>
+          <Link to="/" aria-label="GlobeAdmit home" className="flex items-center flex-shrink-0">
+            <Wordmark tone="light" size="md" />
           </Link>
 
           {/* Desktop nav links */}
-          <nav className="hidden md:flex items-center gap-0.5">
+          <nav aria-label="Main" className="hidden md:flex items-center gap-0.5">
             {navLinks.map((link) => (
               <NavLink
                 key={link.href}
@@ -78,7 +77,7 @@ export default function Navbar() {
                 end={link.href === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'px-4 py-2 rounded-lg text-sm font-semibold transition-colors duration-150',
+                    'inline-flex min-h-11 items-center px-4 rounded-lg text-sm font-semibold transition-colors duration-150',
                     isActive
                       ? 'bg-white text-indigo-800'
                       : 'text-indigo-100 hover:text-white hover:bg-indigo-600'
@@ -96,8 +95,9 @@ export default function Navbar() {
               <>
                 {/* Notification bell */}
                 <button
-                  className="relative p-2.5 rounded-lg text-indigo-100 hover:text-white hover:bg-indigo-600 transition-colors"
-                  aria-label="Notifications"
+                  type="button"
+                  className="relative flex h-11 w-11 items-center justify-center rounded-lg text-indigo-100 transition-colors hover:bg-indigo-600 hover:text-white"
+                  aria-label={(user.unreadNotifications ?? 0) > 0 ? `Notifications, ${user.unreadNotifications} unread` : 'Notifications'}
                 >
                   <Bell className="w-5 h-5" />
                   {(user.unreadNotifications ?? 0) > 0 && (
@@ -110,19 +110,15 @@ export default function Navbar() {
                 {/* User avatar dropdown */}
                 <div className="relative" ref={dropdownRef}>
                   <button
+                    type="button"
                     onClick={() => setDropdownOpen((v) => !v)}
-                    className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-indigo-600 transition-colors"
+                    aria-expanded={dropdownOpen}
+                    aria-haspopup="menu"
+                    aria-label="Account menu"
+                    className="flex min-h-11 items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-indigo-600"
                   >
-                    <div className="w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center text-slate-950 text-xs font-bold ring-2 ring-white/40">
-                      {user.avatar ? (
-                        <img
-                          src={user.avatar}
-                          alt={user.name}
-                          className="w-8 h-8 rounded-full object-cover"
-                        />
-                      ) : (
-                        getInitials(user.name)
-                      )}
+                    <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-indigo-900 text-xs font-bold ring-2 ring-white/40">
+                      <SafeImage src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full object-cover" fallback={<>{getInitials(user.name)}</>} />
                     </div>
                     <span className="hidden sm:block text-sm font-semibold text-white max-w-[120px] truncate">
                       {user.name}
@@ -136,7 +132,7 @@ export default function Navbar() {
                   </button>
 
                   {dropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-56 bg-white text-slate-900 rounded-xl shadow-elevated border border-slate-200 py-1.5 z-50 animate-scale-in">
+                    <div role="menu" className="absolute right-0 mt-2 w-56 bg-white text-slate-900 rounded-xl shadow-elevated border border-slate-200 py-1.5 z-50 animate-scale-in">
                       <div className="px-4 py-3 border-b border-slate-200">
                         <p className="text-sm font-bold text-slate-900 truncate">{user.name}</p>
                         <p className="text-xs text-slate-600 truncate mt-0.5">{user.email}</p>
@@ -145,7 +141,7 @@ export default function Navbar() {
                         <Link
                           to={getDashboardPath(user.role)}
                           onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition-colors rounded-lg mx-1"
+                          role="menuitem" className="flex min-h-11 items-center gap-2.5 px-4 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition-colors rounded-lg mx-1"
                         >
                           <LayoutDashboard className="w-4 h-4" />
                           Dashboard
@@ -153,7 +149,7 @@ export default function Navbar() {
                         <Link
                           to={`${getDashboardPath(user.role)}/profile`}
                           onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition-colors rounded-lg mx-1"
+                          role="menuitem" className="flex min-h-11 items-center gap-2.5 px-4 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition-colors rounded-lg mx-1"
                         >
                           <User className="w-4 h-4" />
                           Profile
@@ -162,7 +158,8 @@ export default function Navbar() {
                       <div className="border-t border-slate-200 pt-1">
                         <button
                           onClick={handleLogout}
-                          className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-red-700 hover:bg-red-50 transition-colors rounded-lg mx-1 font-medium"
+                          role="menuitem"
+                          className="flex min-h-11 items-center gap-2.5 w-full px-4 text-sm text-danger-700 hover:bg-danger-50 transition-colors rounded-lg mx-1 font-medium"
                           style={{ width: 'calc(100% - 8px)' }}
                         >
                           <LogOut className="w-4 h-4" />
@@ -177,13 +174,13 @@ export default function Navbar() {
               <div className="hidden md:flex items-center gap-2.5">
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600 rounded-lg transition-colors"
+                  className="inline-flex min-h-11 items-center px-4 text-sm font-semibold text-white hover:bg-indigo-600 rounded-lg transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center justify-center gap-1.5 px-5 py-2 text-sm font-bold text-slate-950 bg-purple-500 rounded-lg shadow-[0_6px_14px_-4px_rgb(5_14_64/0.5)] hover:bg-purple-400 active:translate-y-px transition-colors duration-200"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 px-5 text-sm font-bold text-slate-950 bg-purple-500 rounded-lg shadow-[0_6px_14px_-4px_rgb(5_14_64/0.5)] hover:bg-purple-400 active:translate-y-px transition-colors duration-200"
                 >
                   Get Started
                 </Link>
@@ -192,9 +189,12 @@ export default function Navbar() {
 
             {/* Mobile hamburger */}
             <button
-              className="md:hidden p-2.5 rounded-lg text-white hover:bg-indigo-600 transition-colors"
+              type="button"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-white transition-colors hover:bg-indigo-600 md:hidden"
               onClick={() => setMobileOpen((v) => !v)}
-              aria-label="Toggle menu"
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -204,8 +204,8 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-indigo-600 bg-indigo-700 shadow-elevated">
-          <nav className="px-4 py-3 space-y-0.5">
+        <div id="mobile-menu" className="md:hidden border-t border-indigo-600 bg-indigo-700 shadow-elevated">
+          <nav aria-label="Mobile" className="px-4 py-3 space-y-0.5">
             {navLinks.map((link) => (
               <NavLink
                 key={link.href}
@@ -214,7 +214,7 @@ export default function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'block px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors',
+                    'flex min-h-11 items-center px-4 rounded-lg text-sm font-semibold transition-colors',
                     isActive
                       ? 'bg-white text-indigo-800'
                       : 'text-indigo-100 hover:text-white hover:bg-indigo-600'

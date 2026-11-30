@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -28,13 +28,48 @@ export function Modal({
   className,
 }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
 
+  // Escape closes; Tab is trapped inside the panel; focus returns to the opener on close.
   useEffect(() => {
+    if (!open) return
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    const focusables = () =>
+      Array.from(
+        panelRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ) ?? []
+      )
+    const first = focusables().find((el) => !el.hasAttribute('data-modal-close')) ?? focusables()[0]
+    ;(first ?? panelRef.current)?.focus()
+
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) onClose()
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const items = focusables()
+      if (items.length === 0) {
+        e.preventDefault()
+        return
+      }
+      const firstEl = items[0]
+      const lastEl = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === firstEl) {
+        e.preventDefault()
+        lastEl.focus()
+      } else if (!e.shiftKey && document.activeElement === lastEl) {
+        e.preventDefault()
+        firstEl.focus()
+      }
     }
     document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('keydown', handleKey)
+      previouslyFocused?.focus?.()
+    }
   }, [open, onClose])
 
   useEffect(() => {
@@ -55,7 +90,7 @@ export function Modal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-labelledby={title ? 'modal-title' : undefined}
+      aria-labelledby={title ? titleId : undefined}
     >
       {/* Backdrop */}
       <div
@@ -67,8 +102,10 @@ export function Modal({
 
       {/* Panel */}
       <div
+        ref={panelRef}
+        tabIndex={-1}
         className={cn(
-          'relative z-10 w-full bg-white rounded-xl shadow-modal border border-slate-200 animate-scale-in',
+          'relative z-10 max-h-[90vh] w-full overflow-y-auto bg-white focus:outline-none rounded-xl shadow-modal border border-slate-200 animate-scale-in',
           sizeMap[size],
           className
         )}
@@ -80,22 +117,24 @@ export function Modal({
               <div>
                 {title && (
                   <h2
-                    id="modal-title"
+                    id={titleId}
                     className="font-display text-lg font-bold text-slate-900 leading-tight"
                   >
                     {title}
                   </h2>
                 )}
                 {description && (
-                  <p className="text-sm text-slate-500 mt-1">{description}</p>
+                  <p className="text-sm text-slate-600 mt-1">{description}</p>
                 )}
               </div>
               <button
+                type="button"
+                data-modal-close
                 onClick={onClose}
-                className="flex-shrink-0 p-1 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
                 aria-label="Close"
               >
-                <X className="w-4 h-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>

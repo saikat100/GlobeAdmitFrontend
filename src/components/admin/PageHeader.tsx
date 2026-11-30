@@ -14,21 +14,17 @@ export function PageHeader({ title, description, action }: PageHeaderProps) {
   const ActionIcon = action?.icon
 
   return (
-    <div className="flex flex-row items-start justify-between gap-4 pb-5 mb-6 border-b border-slate-200">
-      {/* Left: title + description */}
-      <div className="flex flex-col gap-0.5">
-        <h1 className="text-2xl font-bold text-slate-900 leading-tight">{title}</h1>
-        {description && (
-          <p className="text-sm text-slate-500 mt-0.5">{description}</p>
-        )}
+    <div className="mb-6 flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="op-title text-3xl text-slate-950 sm:text-4xl">{title}</h1>
+        {description && <p className="mt-2 max-w-prose text-sm text-slate-600">{description}</p>}
       </div>
 
-      {/* Right: optional action button */}
       {action && (
         <Button
           onClick={action.onClick}
-          leftIcon={ActionIcon ? <ActionIcon className="w-4 h-4" /> : undefined}
-          className="flex-shrink-0"
+          leftIcon={ActionIcon ? <ActionIcon className="h-4 w-4" /> : undefined}
+          className="flex-shrink-0 self-start sm:self-auto"
         >
           {action.label}
         </Button>

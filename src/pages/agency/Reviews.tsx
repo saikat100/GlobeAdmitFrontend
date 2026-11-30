@@ -2,7 +2,9 @@ import { useState, useCallback } from 'react'
 import { Star, MessageSquare, Reply } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { PageHeader } from '@/components/admin/PageHeader'
-import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { Avatar } from '@/components/ui/Avatar'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { RowSkeleton } from './parts'
 import { Button } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/Textarea'
 import { getBookings } from '@/api/booking.api'
@@ -14,15 +16,16 @@ import apiClient from '@/api/client'
 // ─── Star Rating ──────────────────────────────────────────────────────────────
 
 function StarRating({ rating, max = 5, size = 'sm' }: { rating: number; max?: number; size?: 'sm' | 'md' | 'lg' }) {
-  const sizeClass = size === 'lg' ? 'w-6 h-6' : size === 'md' ? 'w-5 h-5' : 'w-4 h-4'
+  const sizeClass = size === 'lg' ? 'h-6 w-6' : size === 'md' ? 'h-5 w-5' : 'h-4 w-4'
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex items-center gap-0.5" role="img" aria-label={`${rating.toFixed(1)} out of ${max} stars`}>
       {Array.from({ length: max }).map((_, i) => (
         <Star
           key={i}
+          aria-hidden="true"
           className={cn(
             sizeClass,
-            i < Math.round(rating) ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'
+            i < Math.round(rating) ? 'fill-purple-500 text-purple-500' : 'fill-slate-200 text-slate-300'
           )}
         />
       ))}
@@ -36,15 +39,11 @@ function RatingBar({ star, count, total }: { star: number; count: number; total:
   const pct = total > 0 ? Math.round((count / total) * 100) : 0
   return (
     <div className="flex items-center gap-3 text-sm">
-      <span className="w-4 text-right text-slate-600 font-medium">{star}</span>
-      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 flex-shrink-0" />
-      <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-        <div
-          className="h-full bg-amber-400 rounded-full transition-all duration-500"
-          style={{ width: `${pct}%` }}
-        />
+      <span className="w-12 flex-shrink-0 text-slate-700 font-semibold tabular">{star} star{star > 1 ? 's' : ''}</span>
+      <div className="h-2.5 flex-1 overflow-hidden rounded-sm bg-slate-100" aria-hidden="true">
+        <div className="h-full rounded-sm bg-indigo-700" style={{ width: `${pct}%` }} />
       </div>
-      <span className="w-8 text-slate-500 text-xs">{count}</span>
+      <span className="w-8 text-right text-xs text-slate-700 tabular">{count}</span>
     </div>
   )
 }
@@ -77,14 +76,22 @@ function ReplyForm({
   }
 
   return (
-    <div className="mt-4 space-y-3 pl-4 border-l-2 border-indigo-100">
+    <div className="mt-2 space-y-3">
       <Textarea
-        placeholder="Write your reply to this review…"
+        label="Your reply"
+        placeholder="Write your reply to this review"
         rows={3}
         value={text}
         onChange={(e) => setText(e.target.value)}
+        id={`reply-${reviewId}`}
+        aria-describedby={error ? `reply-error-${reviewId}` : undefined}
+        aria-invalid={error ? true : undefined}
       />
-      {error && <p className="text-xs text-red-700">{error}</p>}
+      {error && (
+        <p id={`reply-error-${reviewId}`} role="alert" className="text-sm font-medium text-danger-700">
+          {error}
+        </p>
+      )}
       <div className="flex justify-end gap-2">
         <Button
           size="sm"
@@ -111,79 +118,52 @@ function ReviewCard({
 }) {
   const [showReplyForm, setShowReplyForm] = useState(false)
 
-  const initials = ((review.user?.name ?? 'U')[0]).toUpperCase()
-
   return (
-    <Card>
-      <CardBody className="space-y-4">
-        {/* Header row */}
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="flex items-start gap-3">
-            {review.user?.avatar ? (
-              <img
-                src={review.user.avatar}
-                alt={review.user.name}
-                className="w-10 h-10 rounded-full object-cover border border-slate-200 flex-shrink-0"
-              />
-            ) : (
-              <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                <span className="text-sm font-bold text-indigo-600">{initials}</span>
-              </div>
-            )}
-            <div>
-              <p className="text-sm font-semibold text-slate-900">{review.user?.name ?? 'Anonymous'}</p>
-              {review.serviceTitle && (
-                <p className="text-xs text-slate-400 mt-0.5">{review.serviceTitle}</p>
-              )}
-            </div>
-          </div>
-          <div className="flex flex-col items-end gap-1">
-            <StarRating rating={review.rating} />
-            <span className="text-xs text-slate-400">{formatDate(review.createdAt)}</span>
+    <article className="space-y-3 px-5 py-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Avatar src={review.user?.avatar} name={review.user?.name ?? 'Anonymous'} size="md" />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-slate-950">{review.user?.name ?? 'Anonymous'}</p>
+            {review.serviceTitle && <p className="text-xs text-slate-600">{review.serviceTitle}</p>}
           </div>
         </div>
+        <div className="flex flex-col items-start gap-1 sm:items-end">
+          <StarRating rating={review.rating} />
+          <span className="text-xs text-slate-600">{formatDate(review.createdAt)}</span>
+        </div>
+      </div>
 
-        {/* Comment */}
-        {review.comment && (
-          <p className="text-sm text-slate-700 leading-relaxed">{review.comment}</p>
-        )}
+      {review.comment && <p className="max-w-prose text-sm leading-relaxed text-slate-800">{review.comment}</p>}
 
-        {/* Agency Reply */}
-        {review.reply ? (
-          <div className="bg-indigo-50 border border-indigo-100 rounded-lg px-4 py-3 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-700 uppercase tracking-wide">
-              <Reply className="w-3.5 h-3.5" />
-              Agency Reply
-            </div>
-            <p className="text-sm text-indigo-900 leading-relaxed">{review.reply}</p>
-            {review.repliedAt && (
-              <p className="text-xs text-indigo-400">{formatDate(review.repliedAt)}</p>
-            )}
-          </div>
-        ) : (
-          <>
-            {!showReplyForm ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setShowReplyForm(true)}
-                leftIcon={<MessageSquare className="w-3.5 h-3.5" />}
-              >
-                Reply to review
-              </Button>
-            ) : (
-              <ReplyForm
-                reviewId={review.id}
-                onReplied={() => {
-                  setShowReplyForm(false)
-                  onReplySubmitted()
-                }}
-              />
-            )}
-          </>
-        )}
-      </CardBody>
-    </Card>
+      {review.reply ? (
+        <div className="rounded-lg bg-indigo-50 px-4 py-3">
+          <p className="flex items-center gap-1.5 font-display text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+            <Reply className="h-3.5 w-3.5" aria-hidden="true" />
+            Your reply
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-slate-900">{review.reply}</p>
+          {review.repliedAt && <p className="mt-1 text-xs text-slate-600">{formatDate(review.repliedAt)}</p>}
+        </div>
+      ) : !showReplyForm ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => setShowReplyForm(true)}
+          leftIcon={<MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />}
+        >
+          Reply to review
+        </Button>
+      ) : (
+        <ReplyForm
+          reviewId={review.id}
+          onReplied={() => {
+            setShowReplyForm(false)
+            onReplySubmitted()
+          }}
+        />
+      )}
+    </article>
   )
 }
 
@@ -222,68 +202,46 @@ export default function AgencyReviews() {
   }))
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title="Client Reviews"
-        description="Read and respond to reviews from your clients"
-      />
+    <div className="space-y-6">
+      <PageHeader title="Reviews" description="Read and respond to reviews from your clients" />
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Average rating */}
-        <Card>
-          <CardBody className="flex flex-col items-center justify-center py-8 gap-2">
-            <span className="text-5xl font-bold text-slate-900">{total > 0 ? avgRating.toFixed(1) : '—'}</span>
-            <StarRating rating={avgRating} size="md" />
-            <p className="text-sm text-slate-500 mt-1">{total} review{total !== 1 ? 's' : ''}</p>
-          </CardBody>
-        </Card>
-
-        {/* Distribution */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <h3 className="text-sm font-semibold text-slate-700">Rating Distribution</h3>
-          </CardHeader>
-          <CardBody className="space-y-2.5">
-            {ratingDist.map(({ star, count }) => (
-              <RatingBar key={star} star={star} count={count} total={total} />
-            ))}
-          </CardBody>
-        </Card>
-      </div>
-
-      {/* Review list */}
-      <div className="space-y-4">
-        {loading ? (
-          Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-xl border border-slate-200 p-5 animate-pulse space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-slate-200" />
-                <div className="space-y-1.5 flex-1">
-                  <div className="h-3.5 bg-slate-200 rounded w-1/4" />
-                  <div className="h-3 bg-slate-100 rounded w-1/5" />
-                </div>
-              </div>
-              <div className="h-3 bg-slate-100 rounded w-3/4" />
-              <div className="h-3 bg-slate-100 rounded w-1/2" />
+      <section
+        aria-label="Rating summary"
+        className="grid gap-6 rounded-xl border border-slate-200 bg-white p-5 shadow-card sm:grid-cols-[auto_1fr] sm:gap-10"
+      >
+        <div className="flex flex-col items-start gap-2">
+          <p className="font-display text-5xl font-extrabold leading-none text-slate-950 tabular">
+            {total > 0 ? avgRating.toFixed(1) : '-'}
+          </p>
+          <StarRating rating={avgRating} size="md" />
+          <p className="text-sm text-slate-700">
+            {total} review{total !== 1 ? 's' : ''}
+          </p>
+        </div>
+        <div className="space-y-2.5" role="list" aria-label="Rating distribution">
+          {ratingDist.map(({ star, count }) => (
+            <div role="listitem" key={star}>
+              <RatingBar star={star} count={count} total={total} />
             </div>
-          ))
-        ) : reviews.length === 0 ? (
-          <div className="bg-white rounded-xl border border-slate-200 py-16 text-center">
-            <Star className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <p className="text-slate-600 font-medium">No reviews yet</p>
-            <p className="text-slate-400 text-sm mt-1">Reviews from clients will appear here once they complete their bookings.</p>
-          </div>
-        ) : (
-          reviews.map((review) => (
-            <ReviewCard
-              key={review.id}
-              review={review}
-              onReplySubmitted={refetch}
-            />
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      </section>
+
+      {loading ? (
+        <RowSkeleton rows={3} />
+      ) : reviews.length === 0 ? (
+        <EmptyState
+          icon={Star}
+          title="No reviews yet"
+          description="Reviews appear here after clients complete their bookings."
+        />
+      ) : (
+        <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-card">
+          {reviews.map((review) => (
+            <ReviewCard key={review.id} review={review} onReplySubmitted={refetch} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

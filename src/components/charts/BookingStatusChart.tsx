@@ -4,7 +4,6 @@ import {
   Pie,
   Cell,
   Tooltip,
-  Legend,
 } from 'recharts'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 
@@ -14,13 +13,13 @@ interface BookingStatusChartProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDING: '#ff6b14',
-  CONFIRMED: '#5d82ff',
-  IN_PROGRESS: '#1636ae',
-  COMPLETED: '#0f8a5f',
-  CANCELLED: '#c62828',
-  REJECTED: '#8a96b5',
-  REFUNDED: '#8a96b5',
+  PENDING: '#d99a00', // warning-500
+  CONFIRMED: '#5d82ff', // cobalt tint
+  IN_PROGRESS: '#1636ae', // cobalt
+  COMPLETED: '#12784a', // success-600
+  CANCELLED: '#c01f36', // danger-600
+  REJECTED: '#4f5b82',
+  REFUNDED: '#8fadff', // pale cobalt
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -50,42 +49,10 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
   return (
     <div className="bg-white border border-slate-200 rounded-lg shadow-md px-3 py-2 text-sm">
       <p className="font-semibold text-slate-700">{item.name}</p>
-      <p className="text-slate-500">
-        Count: <span className="font-medium text-slate-900">{item.value}</span>
+      <p className="text-slate-700">
+        Count: <span className="font-semibold text-slate-900">{item.value}</span>
       </p>
     </div>
-  )
-}
-
-interface CenterLabelProps {
-  cx?: number
-  cy?: number
-  total: number
-}
-
-function CenterLabel({ cx = 0, cy = 0, total }: CenterLabelProps) {
-  return (
-    <>
-      <text
-        x={cx}
-        y={cy - 8}
-        textAnchor="middle"
-        dominantBaseline="middle"
-        className="fill-slate-900 text-2xl font-bold"
-        style={{ fontSize: 24, fontWeight: 700, fill: '#0b1230' }}
-      >
-        {total}
-      </text>
-      <text
-        x={cx}
-        y={cy + 16}
-        textAnchor="middle"
-        dominantBaseline="middle"
-        style={{ fontSize: 12, fill: '#4f5b82' }}
-      >
-        Total
-      </text>
-    </>
   )
 }
 
@@ -104,33 +71,55 @@ export function BookingStatusChart({
   return (
     <Card>
       <CardHeader>
-        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+        <h3 className="font-display text-base font-bold text-slate-900">{title}</h3>
       </CardHeader>
       <CardBody>
-        <ResponsiveContainer width="100%" height={280}>
-          <PieChart>
-            <Pie
-              data={chartData}
-              cx="50%"
-              cy="50%"
-              innerRadius={70}
-              outerRadius={100}
-              paddingAngle={3}
-              dataKey="count"
-            >
-              {chartData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.fill} stroke="none" />
-              ))}
-              <CenterLabel cx={undefined} cy={undefined} total={total} />
-            </Pie>
-            <Tooltip content={<CustomTooltip />} />
-            <Legend
-              wrapperStyle={{ fontSize: 12, color: '#4f5b82', paddingTop: 8 }}
-              iconType="circle"
-              iconSize={8}
-            />
-          </PieChart>
-        </ResponsiveContainer>
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+          <div
+            role="img"
+            aria-label={`${title}: ${chartData.map((d) => `${d.name} ${d.count}`).join(', ') || 'no bookings yet'}`}
+            className="relative h-[200px] w-[200px] flex-shrink-0"
+          >
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
+              <span className="font-display text-3xl font-extrabold leading-none text-slate-950 tabular">{total}</span>
+              <span className="mt-1 text-xs text-slate-700">Total</span>
+            </div>
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={chartData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={62}
+                  outerRadius={92}
+                  paddingAngle={2}
+                  dataKey="count"
+                  isAnimationActive={false}
+                >
+                  {chartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.fill} stroke="none" />
+                  ))}
+                </Pie>
+                <Tooltip content={<CustomTooltip />} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Legend carries name, count and share, so colour is never the only key */}
+          <ul className="w-full min-w-0 flex-1 space-y-1.5 text-sm">
+            {chartData.map((d) => (
+              <li key={d.status} className="flex items-center gap-2">
+                <span className="h-3 w-3 flex-shrink-0 rounded-sm" style={{ backgroundColor: d.fill }} aria-hidden="true" />
+                <span className="flex-1 truncate text-slate-800">{d.name}</span>
+                <span className="font-semibold text-slate-950 tabular">{d.count}</span>
+                <span className="w-10 text-right text-xs text-slate-600 tabular">
+                  {total ? Math.round((d.count / total) * 100) : 0}%
+                </span>
+              </li>
+            ))}
+            {chartData.length === 0 && <li className="text-slate-600">No bookings yet.</li>}
+          </ul>
+        </div>
       </CardBody>
     </Card>
   )

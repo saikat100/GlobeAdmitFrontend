@@ -1,7 +1,7 @@
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-type ColorScheme = 'indigo' | 'emerald' | 'amber' | 'red' | 'cyan' | 'violet'
+type ColorScheme = 'indigo' | 'success' | 'warning' | 'danger' | 'info' | 'violet'
 
 interface StatsCardProps {
   title: string
@@ -13,14 +13,14 @@ interface StatsCardProps {
   description?: string
 }
 
-// Icon chip carries the hue; the card itself stays white so rows scan evenly.
-const chipMap: Record<ColorScheme, string> = {
-  indigo: 'bg-indigo-700 text-white',
-  emerald: 'bg-emerald-700 text-white',
-  amber: 'bg-amber-400 text-slate-950',
-  red: 'bg-red-600 text-white',
-  cyan: 'bg-sky-700 text-white',
-  violet: 'bg-purple-500 text-slate-950',
+// The icon is a small ink-coloured glyph beside the label; the figure is the loudest thing on the card.
+const iconMap: Record<ColorScheme, string> = {
+  indigo: 'text-indigo-700',
+  success: 'text-success-700',
+  warning: 'text-warning-700',
+  danger: 'text-danger-700',
+  info: 'text-info-700',
+  violet: 'text-purple-700',
 }
 
 export function StatsCard({
@@ -34,26 +34,32 @@ export function StatsCard({
 }: StatsCardProps) {
   const TrendIcon = trend === 'up' ? TrendingUp : trend === 'down' ? TrendingDown : Minus
   const trendColor =
-    trend === 'up' ? 'text-emerald-800 bg-emerald-50' : trend === 'down' ? 'text-red-800 bg-red-50' : 'text-slate-600 bg-slate-100'
+    trend === 'up'
+      ? 'text-success-800 bg-success-50'
+      : trend === 'down'
+        ? 'text-danger-800 bg-danger-50'
+        : 'text-slate-700 bg-slate-100'
+  const trendWord = trend === 'up' ? 'up' : trend === 'down' ? 'down' : 'flat'
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card transition-shadow hover:shadow-elevated">
-      <div className="flex items-start justify-between gap-3">
-        <div className={cn('flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg', chipMap[colorScheme])}>
-          <Icon className="h-5 w-5" />
-        </div>
+    <div className="tag-wrap is-flat h-full">
+    <div className="notch flex h-full flex-col bg-white p-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+          <Icon className={cn('h-4 w-4 flex-shrink-0', iconMap[colorScheme])} aria-hidden="true" />
+          {title}
+        </p>
         {change !== undefined && (
-          <div className={cn('flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold', trendColor)}>
-            <TrendIcon className="h-3 w-3" />
+          <span className={cn('flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold', trendColor)}>
+            <TrendIcon className="h-3 w-3" aria-hidden="true" />
             <span className="tabular">{Math.abs(change)}%</span>
-          </div>
+            <span className="sr-only">{trendWord}</span>
+          </span>
         )}
       </div>
-      <div className="mt-4">
-        <p className="text-sm font-medium text-slate-600">{title}</p>
-        <p className="font-display mt-0.5 text-3xl font-bold leading-tight text-slate-950 tabular">{value}</p>
-        {description && <p className="mt-1 text-xs text-slate-600">{description}</p>}
-      </div>
+      <p className="op-title mt-3 text-4xl text-slate-950 tabular">{value}</p>
+      {description && <p className="mt-2 text-xs text-slate-600">{description}</p>}
+    </div>
     </div>
   )
 }

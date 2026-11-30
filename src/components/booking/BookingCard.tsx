@@ -1,9 +1,9 @@
-import { Eye, XCircle, Calendar, Building2, Hash } from 'lucide-react'
+import { Eye, XCircle, Calendar, ArrowRight } from 'lucide-react'
 import type { Booking } from '@/types'
-import { BookingStatus } from '@/types'
 import { StatusBadge } from '@/components/dashboard/StatusBadge'
 import { Button } from '@/components/ui/Button'
-import { formatCurrency, formatDate } from '@/lib/utils'
+import { formatCurrency, formatDate, categoryCode } from '@/lib/utils'
+import { initialsOf } from '@/components/brand/Placeholders'
 
 interface BookingCardProps {
   booking: Booking
@@ -12,58 +12,53 @@ interface BookingCardProps {
 }
 
 export function BookingCard({ booking, onCancel, onView }: BookingCardProps) {
-  const { id, service, agency, bookingNumber, status, totalAmount, currency, scheduledDate } =
-    booking
+  const { id, service, agency, bookingNumber, status, totalAmount, currency, scheduledDate } = booking
+  // The category's routing code when known; otherwise the agency's initials. Never a generic filler.
+  const chip = service?.category ? categoryCode(service.category) : initialsOf(agency?.name)
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-card p-5 flex flex-col sm:flex-row sm:items-start gap-4">
-      {/* Left section */}
-      <div className="flex-1 min-w-0 flex flex-col gap-2">
-        {/* Service title */}
-        <p className="font-display font-display text-xl font-bold text-slate-900 tabular leading-tight truncate">
-          {service?.title ?? 'Unknown Service'}
-        </p>
-
-        {/* Agency name */}
-        <div className="flex items-center gap-1.5 text-sm text-slate-600">
-          <Building2 className="w-3.5 h-3.5 flex-shrink-0" />
-          <span className="truncate">{agency?.name ?? 'Unknown Agency'}</span>
-        </div>
-
-        {/* Booking number */}
-        <div className="flex items-center gap-1.5 text-sm text-slate-600">
-          <Hash className="w-3.5 h-3.5 flex-shrink-0" />
-          <span className="font-code">{bookingNumber}</span>
-        </div>
-
-        {/* Date */}
-        {scheduledDate && (
-          <div className="flex items-center gap-1.5 text-sm text-slate-600">
-            <Calendar className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>{formatDate(scheduledDate)}</span>
+    <article
+      className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-card sm:flex-row sm:items-center sm:p-5"
+      aria-label={`Booking ${bookingNumber}`}
+    >
+      <div className="flex min-w-0 flex-1 items-start gap-4">
+        <span
+          className="font-code flex h-10 w-12 flex-shrink-0 items-center justify-center rounded-sm bg-indigo-700 text-sm text-white sm:h-12 sm:w-14"
+          aria-hidden="true"
+        >
+          {chip}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-code text-xs text-slate-700">{bookingNumber}</span>
+            <StatusBadge status={status} />
           </div>
-        )}
+          <h3 className="mt-1.5 truncate font-display text-lg font-bold leading-tight text-slate-950">
+            {service?.title ?? 'Unknown service'}
+          </h3>
+          <p className="mt-0.5 truncate text-sm text-slate-600">{agency?.name ?? 'Unknown agency'}</p>
+          {scheduledDate && (
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
+              <Calendar className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+              <span>Scheduled {formatDate(scheduledDate)}</span>
+            </p>
+          )}
+        </div>
       </div>
 
-      {/* Right section */}
-      <div className="flex flex-col items-start sm:items-end gap-3 flex-shrink-0">
-        {/* Status */}
-        <StatusBadge status={status} />
-
-        {/* Amount */}
-        <p className="font-display text-xl font-bold text-slate-900 tabular">
+      <div className="flex flex-shrink-0 flex-row items-center justify-between gap-4 border-t border-dashed border-slate-300 pt-3 sm:flex-col sm:items-end sm:justify-center sm:border-0 sm:pt-0">
+        <p className="font-display text-xl font-extrabold leading-none text-slate-950 tabular">
           {formatCurrency(totalAmount, currency)}
         </p>
-
-        {/* Action buttons */}
         <div className="flex items-center gap-2">
           {status === 'PENDING' && onCancel && (
             <Button
               variant="ghost"
               size="sm"
               onClick={() => onCancel(id)}
-              className="text-red-700 hover:text-red-700 hover:bg-red-50"
-              leftIcon={<XCircle className="w-3.5 h-3.5" />}
+              className="text-danger-700 hover:bg-danger-50 hover:text-danger-800"
+              leftIcon={<XCircle className="h-3.5 w-3.5" />}
+              aria-label={`Cancel booking ${bookingNumber}`}
             >
               Cancel
             </Button>
@@ -73,13 +68,15 @@ export function BookingCard({ booking, onCancel, onView }: BookingCardProps) {
               variant="outline"
               size="sm"
               onClick={() => onView(id)}
-              leftIcon={<Eye className="w-3.5 h-3.5" />}
+              leftIcon={<Eye className="h-3.5 w-3.5" />}
+              rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+              aria-label={`View booking ${bookingNumber}`}
             >
-              View Details
+              View
             </Button>
           )}
         </div>
       </div>
-    </div>
+    </article>
   )
 }

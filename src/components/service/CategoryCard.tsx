@@ -48,7 +48,7 @@ export function CategoryCard({ category, onClick, hanging = false, tilt = 0, ind
             {code}
           </span>
           <span className="mt-3 text-[15px] font-bold leading-snug text-slate-950">{category.name}</span>
-          <span className="font-code mt-1 text-xs text-slate-700">
+          <span className="mt-1 text-sm font-semibold text-slate-800">
             {count !== undefined ? `${count} ${count === 1 ? 'service' : 'services'}` : 'Browse'}
           </span>
 

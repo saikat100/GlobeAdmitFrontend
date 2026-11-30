@@ -1,5 +1,6 @@
 import type { Agency } from '@/types'
 import { Link } from 'react-router-dom'
+import { SafeImage, InitialsTag } from '@/components/brand/Placeholders'
 import { MapPin, Star, BadgeCheck, Briefcase, ArrowRight } from 'lucide-react'
 
 interface AgencyCardProps {
@@ -7,31 +8,28 @@ interface AgencyCardProps {
 }
 
 export function AgencyCard({ agency }: AgencyCardProps) {
-  const initial = agency.name.charAt(0).toUpperCase()
   const location = [agency.city, agency.country].filter(Boolean).join(', ')
 
   return (
-    <Link to={`/agencies/${agency.slug}`} className="block group h-full rounded-xl">
-      <div className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card transition-[box-shadow,transform] duration-300 group-hover:-translate-y-1 group-hover:shadow-elevated">
+    <Link to={`/agencies/${agency.slug}`} className="tag-wrap is-flat group block h-full rounded-sm">
+      <div className="tag tag-flat flex h-full flex-col overflow-hidden border border-slate-200 transition-transform duration-300 group-hover:-translate-y-1">
         {/* Cover strip */}
         <div className="relative h-24 overflow-hidden bg-indigo-700">
-          {agency.coverImage && (
-            <img
-              src={agency.coverImage}
-              alt={`${agency.name} cover`}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          )}
+          <SafeImage
+            src={agency.coverImage}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            fallback={null}
+          />
         </div>
 
         <div className="flex flex-1 flex-col gap-2 px-4 pb-4">
           <div className="relative -mt-7 mb-1">
-            <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg border-[3px] border-white bg-slate-950 shadow-card">
-              {agency.logo ? (
-                <img src={agency.logo} alt={agency.name} className="h-full w-full object-cover" />
-              ) : (
-                <span className="font-display select-none text-xl font-extrabold text-white">{initial}</span>
-              )}
+            <div className="tag-wrap is-flat h-14 w-14">
+              <SafeImage
+                src={agency.logo}
+                className="tag tag-flat h-full w-full border-[3px] border-white bg-white object-cover"
+                fallback={<InitialsTag name={agency.name} />}
+              />
             </div>
           </div>
 
@@ -40,7 +38,7 @@ export function AgencyCard({ agency }: AgencyCardProps) {
               {agency.name}
             </h3>
             {agency.isVerified && (
-              <span className="inline-flex flex-shrink-0 items-center gap-1 rounded-sm bg-indigo-100 px-1.5 py-0.5 text-[11px] font-bold text-indigo-800">
+              <span className="inline-flex flex-shrink-0 items-center gap-1 rounded-sm bg-indigo-100 px-1.5 py-0.5 text-xs font-bold text-indigo-900">
                 <BadgeCheck className="h-3 w-3" aria-hidden="true" />
                 Verified
               </span>
@@ -71,9 +69,9 @@ export function AgencyCard({ agency }: AgencyCardProps) {
           </div>
 
           <div className="mt-auto pt-2">
-            <span className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-indigo-600 py-2 text-sm font-semibold text-indigo-700 transition-colors group-hover:bg-indigo-700 group-hover:text-white">
+            <span className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-indigo-700 py-2 text-sm font-semibold text-indigo-700 transition-colors group-hover:bg-indigo-700 group-hover:text-white">
               View Profile
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
           </div>
         </div>

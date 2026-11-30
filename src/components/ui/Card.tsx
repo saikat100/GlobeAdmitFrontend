@@ -11,7 +11,7 @@ export function Card({ className, children, accent = false, hover = false, ...pr
       className={cn(
         'bg-white rounded-xl border border-slate-200 shadow-card overflow-hidden',
         accent && 'border-indigo-300',
-        hover && 'transition-[box-shadow,transform] duration-200 hover:shadow-elevated hover:-translate-y-0.5',
+        hover && 'transition-shadow duration-200 hover:shadow-elevated',
         className
       )}
       {...props}
@@ -54,7 +54,7 @@ export function CardTitle({ className, children, ...props }: React.HTMLAttribute
 
 export function CardDescription({ className, children, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn('text-sm text-slate-500 mt-0.5', className)} {...props}>
+    <p className={cn('text-sm text-slate-600 mt-0.5', className)} {...props}>
       {children}
     </p>
   )

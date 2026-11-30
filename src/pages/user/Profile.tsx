@@ -1,11 +1,12 @@
 import React, { useState, useRef } from 'react'
-import { Camera, User as UserIcon, CheckCircle, AlertCircle, Eye, EyeOff } from 'lucide-react'
+import { Camera, User as UserIcon, CheckCircle, AlertCircle, Eye, EyeOff, X } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import apiClient from '@/api/client'
 import { cn } from '@/lib/utils'
+import { SafeImage } from '@/components/brand/Placeholders'
 
 // ─── Toast ─────────────────────────────────────────────────────────────────────
 
@@ -19,24 +20,26 @@ interface ToastState {
 function Toast({ toast, onDismiss }: { toast: ToastState; onDismiss: () => void }) {
   return (
     <div
+      role={toast.type === 'error' ? 'alert' : 'status'}
       className={cn(
-        'fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl px-4 py-3 shadow-lg border text-sm font-medium animate-fade-in max-w-sm',
+        'fixed bottom-4 left-4 right-4 z-50 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-semibold shadow-elevated animate-fade-in sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-sm',
         toast.type === 'success'
-          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-          : 'bg-red-50 border-red-200 text-red-800'
+          ? 'bg-success-50 border-success-200 text-success-800'
+          : 'bg-danger-50 border-danger-200 text-danger-800'
       )}
     >
       {toast.type === 'success' ? (
-        <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+        <CheckCircle className="w-4 h-4 text-success-700 flex-shrink-0" />
       ) : (
-        <AlertCircle className="w-4 h-4 text-red-700 flex-shrink-0" />
+        <AlertCircle className="w-4 h-4 text-danger-700 flex-shrink-0" />
       )}
-      <span>{toast.message}</span>
+      <span className="flex-1">{toast.message}</span>
       <button
         onClick={onDismiss}
-        className="ml-2 text-current opacity-60 hover:opacity-100 transition-opacity"
+        className="ml-2 flex items-center justify-center rounded-md p-1 text-current hover:bg-black/5"
+        aria-label="Dismiss message"
       >
-        ✕
+        <X className="h-4 w-4" />
       </button>
     </div>
   )
@@ -85,46 +88,33 @@ function AvatarSection({
   return (
     <div className="flex items-center gap-5">
       <div className="relative flex-shrink-0">
-        {avatarUrl ? (
-          <img
-            src={avatarUrl}
-            alt={name}
-            className="w-20 h-20 rounded-full object-cover border-2 border-slate-200"
-          />
-        ) : (
-          <div className="w-20 h-20 rounded-full bg-indigo-100 flex items-center justify-center">
-            <span className="text-2xl font-bold text-indigo-600">{initials}</span>
-          </div>
-        )}
-        <button
-          onClick={() => fileRef.current?.click()}
-          disabled={uploading}
-          className="absolute -bottom-1 -right-1 w-7 h-7 bg-white rounded-full border border-slate-200 flex items-center justify-center shadow-sm hover:bg-slate-50 transition-colors disabled:opacity-50"
-          aria-label="Change photo"
-        >
-          {uploading ? (
-            <span className="inline-block w-3.5 h-3.5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <Camera className="w-3.5 h-3.5 text-slate-500" />
-          )}
-        </button>
+        <SafeImage src={avatarUrl} alt="" className="h-20 w-20 rounded-md border-2 border-slate-200 object-cover" fallback={<><div className="flex h-20 w-20 items-center justify-center rounded-md bg-indigo-700">
+            <span className="font-display text-2xl font-extrabold text-white">{initials}</span>
+          </div></>} />
       </div>
 
       <div>
         <p className="text-sm font-semibold text-slate-900">{name}</p>
-        <button
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="mt-1.5"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
-          className="text-xs text-indigo-600 hover:text-indigo-700 font-medium mt-0.5 disabled:opacity-50 transition-colors"
+          isLoading={uploading}
+          leftIcon={uploading ? undefined : <Camera className="h-3.5 w-3.5" />}
         >
-          {uploading ? 'Uploading…' : 'Change Photo'}
-        </button>
+          {uploading ? 'Uploading' : 'Change photo'}
+        </Button>
       </div>
 
       <input
         ref={fileRef}
         type="file"
-        className="hidden"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
         accept="image/*"
         onChange={handleFileChange}
       />
@@ -162,8 +152,7 @@ function PasswordInput({
           <button
             type="button"
             onClick={() => setShow((s) => !s)}
-            className="text-slate-400 hover:text-slate-600 transition-colors pointer-events-auto"
-            tabIndex={-1}
+            className="text-slate-600 hover:text-slate-900 transition-colors pointer-events-auto"
             aria-label={show ? 'Hide password' : 'Show password'}
           >
             {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -257,17 +246,17 @@ export default function Profile() {
   return (
     <div className="max-w-2xl space-y-8">
       {/* Page header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">My Profile</h1>
-        <p className="text-sm text-slate-500 mt-1">Manage your account information and security</p>
+      <div className="border-b border-slate-200 pb-5">
+        <h1 className="op-title text-3xl text-slate-950 sm:text-4xl">My profile</h1>
+        <p className="mt-1 text-sm text-slate-600">Your account details and password.</p>
       </div>
 
       {/* Profile card */}
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <UserIcon className="w-4 h-4 text-slate-500" />
-            <h2 className="text-sm font-semibold text-slate-700">Personal Information</h2>
+            <UserIcon className="w-4 h-4 text-slate-600" aria-hidden="true" />
+            <h2 className="font-display text-base font-bold text-slate-900">Personal information</h2>
           </div>
         </CardHeader>
         <CardBody>
@@ -302,7 +291,7 @@ export default function Profile() {
                   type="email"
                   value={user?.email ?? ''}
                   disabled
-                  helperText="Email cannot be changed. Contact support if needed."
+                  helperText="Email cannot be changed here. Write to support@globeadmit.com if you need it updated."
                 />
               </div>
 
@@ -312,13 +301,13 @@ export default function Profile() {
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+1 (555) 000-0000"
+                  placeholder="+880 1XXX XXXXXX"
                 />
               </div>
             </div>
 
             {/* Account info (read-only) */}
-            <div className="bg-slate-50 rounded-lg px-4 py-3 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500">
+            <div className="bg-slate-50 rounded-lg px-4 py-3 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-700">
               <span>
                 Role:{' '}
                 <span className="font-medium text-slate-700 capitalize">
@@ -330,7 +319,7 @@ export default function Profile() {
                 <span
                   className={cn(
                     'font-medium',
-                    user?.isEmailVerified ? 'text-emerald-600' : 'text-amber-600'
+                    user?.isEmailVerified ? 'text-success-700' : 'text-warning-800'
                   )}
                 >
                   {user?.isEmailVerified ? 'Yes' : 'No'}
@@ -350,7 +339,7 @@ export default function Profile() {
       {/* Change Password card */}
       <Card>
         <CardHeader>
-          <h2 className="text-sm font-semibold text-slate-700">Change Password</h2>
+          <h2 className="font-display text-base font-bold text-slate-900">Change password</h2>
         </CardHeader>
         <CardBody>
           <form onSubmit={handlePasswordSubmit} className="space-y-5">

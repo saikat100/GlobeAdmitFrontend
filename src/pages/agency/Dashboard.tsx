@@ -4,7 +4,7 @@ import {
   Grid,
   Calendar,
   Users,
-  DollarSign,
+  Wallet,
   Eye,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
@@ -14,9 +14,12 @@ import { StatusBadge } from '@/components/dashboard/StatusBadge'
 import { RevenueChart } from '@/components/charts/RevenueChart'
 import { BookingStatusChart } from '@/components/charts/BookingStatusChart'
 import { PageHeader } from '@/components/admin/PageHeader'
-import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { getBookings } from '@/api/booking.api'
+import { getServices } from '@/api/service.api'
+import { Avatar } from '@/components/ui/Avatar'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { TableRegion, RowSkeleton, thCls, thRight, tdCls, tdRight, dominantCurrency } from './parts'
 import type { Booking } from '@/types'
 import { BookingStatus } from '@/types'
 import { formatDate, formatCurrency } from '@/lib/utils'
@@ -59,7 +62,7 @@ function buildDashboardData(bookings: Booking[]): AgencyDashboardData {
         d.getFullYear() === now.getFullYear()
       )
     })
-    .reduce((sum, b) => sum + (b.totalAmount ?? 0), 0)
+    .reduce((sum, b) => sum + Number(b.totalAmount ?? 0), 0)
 
   // Revenue chart — last 6 months
   const revenueChart: { month: string; revenue: number }[] = []
@@ -75,7 +78,7 @@ function buildDashboardData(bookings: Booking[]): AgencyDashboardData {
           bd.getFullYear() === d.getFullYear()
         )
       })
-      .reduce((sum, b) => sum + (b.totalAmount ?? 0), 0)
+      .reduce((sum, b) => sum + Number(b.totalAmount ?? 0), 0)
     revenueChart.push({ month, revenue })
   }
 
@@ -115,10 +118,20 @@ export default function AgencyDashboard() {
     { immediate: true }
   )
 
+  const agencyId = user?.agency?.id
+  const { data: servicesResp } = useApi<{ data: unknown[]; meta: { total: number } }>(
+    () => getServices({ page: 1, limit: 1, ...(agencyId ? { agencyId } : {}) } as Parameters<typeof getServices>[0]),
+    { immediate: true, deps: [agencyId] }
+  )
+
   const dashboard = useMemo<AgencyDashboardData>(() => {
     const list: Booking[] = bookingsResp?.data ?? []
-    return buildDashboardData(list)
-  }, [bookingsResp])
+    const built = buildDashboardData(list)
+    built.stats.totalServices = servicesResp?.meta?.total ?? 0
+    return built
+  }, [bookingsResp, servicesResp])
+
+  const currency = useMemo(() => dominantCurrency(bookingsResp?.data ?? []), [bookingsResp])
 
   const agencyName = user?.agency?.name ?? user?.name ?? 'Agency'
 
@@ -126,8 +139,8 @@ export default function AgencyDashboard() {
     <div className="space-y-8">
       {/* Header */}
       <PageHeader
-        title="Agency Dashboard"
-        description={`Welcome back, ${agencyName} — ${formatDate(new Date().toISOString())}`}
+        title="Dashboard"
+        description={`${agencyName} \u00b7 ${formatDate(new Date().toISOString())}`}
       />
 
       {/* Stats */}
@@ -142,23 +155,24 @@ export default function AgencyDashboard() {
           title="Active Bookings"
           value={loading ? '—' : dashboard.stats.activeBookings}
           icon={Calendar}
-          colorScheme="amber"
+          colorScheme="warning"
         />
         <StatsCard
           title="Total Clients"
           value={loading ? '—' : dashboard.stats.totalClients}
           icon={Users}
-          colorScheme="cyan"
+          colorScheme="info"
         />
         <StatsCard
-          title="Monthly Revenue"
+          title={`Revenue, ${MONTH_NAMES[new Date().getMonth()]} so far`}
+          description="Completed bookings this month"
           value={
             loading
               ? '—'
-              : formatCurrency(dashboard.stats.monthlyRevenue)
+              : formatCurrency(dashboard.stats.monthlyRevenue, currency)
           }
-          icon={DollarSign}
-          colorScheme="emerald"
+          icon={Wallet}
+          colorScheme="success"
         />
       </div>
 
@@ -166,7 +180,9 @@ export default function AgencyDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <RevenueChart
           data={loading ? [] : dashboard.revenueChart}
-          title="Revenue — Last 6 Months"
+          title="Revenue, last 6 months"
+          note={`Monthly totals of completed bookings. ${MONTH_NAMES[new Date().getMonth()]} is the month so far, so it may be lower than a full month.`}
+          currency={currency}
         />
         <BookingStatusChart
           data={loading ? [] : dashboard.bookingStatusChart}
@@ -174,102 +190,75 @@ export default function AgencyDashboard() {
         />
       </div>
 
-      {/* Recent Bookings Table */}
-      <Card>
-        <CardHeader>
-          <h2 className="text-base font-semibold text-slate-900">Recent Bookings</h2>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/agency/bookings')}
-          >
+      {/* Recent bookings */}
+      <section aria-labelledby="recent-bookings-title" className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="recent-bookings-title" className="font-display text-lg font-bold text-slate-950">
+            Recent bookings
+          </h2>
+          <Button variant="ghost" size="sm" onClick={() => navigate('/agency/bookings')}>
             View all
           </Button>
-        </CardHeader>
-        <CardBody className="p-0">
-          {loading ? (
-            <div className="divide-y divide-slate-100">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse">
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 bg-slate-200 rounded w-1/3" />
-                    <div className="h-3 bg-slate-100 rounded w-1/4" />
-                  </div>
-                  <div className="h-6 w-20 bg-slate-100 rounded-full" />
-                </div>
-              ))}
-            </div>
-          ) : dashboard.recentBookings.length === 0 ? (
-            <div className="py-14 text-center">
-              <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm">No bookings yet.</p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-slate-100 text-left">
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Client</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Service</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Amount</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Date</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+        </div>
+
+        {loading ? (
+          <RowSkeleton rows={5} />
+        ) : dashboard.recentBookings.length === 0 ? (
+          <EmptyState icon={Calendar} title="No bookings yet" description="New bookings from clients will show up here." />
+        ) : (
+          <TableRegion label="Recent bookings">
+            <table className="w-full min-w-[720px]">
+              <thead>
+                <tr>
+                  <th scope="col" className={thCls}>Ref</th>
+                  <th scope="col" className={thCls}>Client</th>
+                  <th scope="col" className={thCls}>Service</th>
+                  <th scope="col" className={thCls}>Status</th>
+                  <th scope="col" className={thRight}>Amount</th>
+                  <th scope="col" className={thCls}>Date</th>
+                  <th scope="col" className={thCls}><span className="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {dashboard.recentBookings.map((booking) => (
+                  <tr key={booking.id} className="hover:bg-slate-50">
+                    <td className={tdCls}>
+                      <span className="font-code text-xs text-slate-800">{booking.bookingNumber}</span>
+                    </td>
+                    <td className={tdCls}>
+                      <div className="flex items-center gap-2.5">
+                        <Avatar src={booking.user?.avatar} name={booking.user?.name ?? 'Client'} size="sm" />
+                        <span className="max-w-[140px] truncate font-semibold text-slate-900">
+                          {booking.user?.name ?? '-'}
+                        </span>
+                      </div>
+                    </td>
+                    <td className={tdCls}>
+                      <span className="block max-w-[200px] truncate">{booking.service?.title ?? '-'}</span>
+                    </td>
+                    <td className={tdCls}>
+                      <StatusBadge status={booking.status} />
+                    </td>
+                    <td className={tdRight}>{formatCurrency(booking.totalAmount, booking.currency)}</td>
+                    <td className={`${tdCls} whitespace-nowrap`}>{formatDate(booking.createdAt)}</td>
+                    <td className={tdCls}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => navigate(`/agency/bookings/${booking.id}`)}
+                        leftIcon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+                        aria-label={`View booking ${booking.bookingNumber}`}
+                      >
+                        View
+                      </Button>
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50">
-                  {dashboard.recentBookings.map((booking) => (
-                    <tr key={booking.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-5 py-3">
-                        <div className="flex items-center gap-2.5">
-                          {booking.user?.avatar ? (
-                            <img
-                              src={booking.user.avatar}
-                              alt={booking.user.name}
-                              className="w-7 h-7 rounded-full object-cover border border-slate-200 flex-shrink-0"
-                            />
-                          ) : (
-                            <div className="w-7 h-7 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                              <span className="text-xs font-bold text-indigo-600">
-                                {(booking.user?.name ?? 'U')[0].toUpperCase()}
-                              </span>
-                            </div>
-                          )}
-                          <span className="font-medium text-slate-800 truncate max-w-[120px]">
-                            {booking.user?.name ?? '—'}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-5 py-3 text-slate-600 truncate max-w-[150px]">
-                        {booking.service?.title ?? '—'}
-                      </td>
-                      <td className="px-5 py-3">
-                        <StatusBadge status={booking.status} />
-                      </td>
-                      <td className="px-5 py-3 font-semibold text-slate-900">
-                        {formatCurrency(booking.totalAmount, booking.currency)}
-                      </td>
-                      <td className="px-5 py-3 text-slate-500 whitespace-nowrap">
-                        {formatDate(booking.createdAt)}
-                      </td>
-                      <td className="px-5 py-3">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => navigate(`/agency/bookings/${booking.id}`)}
-                          leftIcon={<Eye className="w-3.5 h-3.5" />}
-                        >
-                          View
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardBody>
-      </Card>
+                ))}
+              </tbody>
+            </table>
+          </TableRegion>
+        )}
+      </section>
     </div>
   )
 }

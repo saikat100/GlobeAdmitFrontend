@@ -74,7 +74,7 @@ export default function Home() {
           >
             <div className="tag tag-flat flex flex-col rounded-sm sm:flex-row sm:items-stretch">
               <label className="relative flex flex-col justify-center border-b-2 border-dashed border-slate-300 px-4 py-3 sm:w-60 sm:border-b-0 sm:border-r-2">
-                <span className="font-code text-[11px] text-slate-600">CATEGORY</span>
+                <span className="font-code text-xs text-slate-700">CATEGORY</span>
                 <select
                   value={searchCategory}
                   onChange={(e) => setSearchCategory(e.target.value)}
@@ -88,7 +88,7 @@ export default function Home() {
                 <ChevronDown className="pointer-events-none absolute bottom-4 right-4 h-4 w-4 text-slate-700" aria-hidden="true" />
               </label>
               <label className="flex min-w-0 flex-1 flex-col justify-center px-4 py-3">
-                <span className="font-code text-[11px] text-slate-600">SERVICE</span>
+                <span className="font-code text-xs text-slate-700">SERVICE</span>
                 <span className="flex items-center gap-2">
                   <Search className="h-4 w-4 flex-shrink-0 text-slate-700" aria-hidden="true" />
                   <input

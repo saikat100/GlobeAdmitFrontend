@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Star, BadgeCheck, ArrowRight } from 'lucide-react'
 import { cn, formatCurrency, categoryCode } from '@/lib/utils'
 import { PriceType } from '@/types'
+import { SafeImage, CodeTile } from '@/components/brand/Placeholders'
 
 interface ServiceCardProps {
   service: Service
@@ -30,17 +31,12 @@ export function ServiceCard({ service, className }: ServiceCardProps) {
       <div className="tag tag-flat flex h-full flex-col border border-slate-200 transition-transform duration-300 group-hover:-translate-y-1">
         {/* Thumbnail */}
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-indigo-700">
-          {service.thumbnail ? (
-            <img
-              src={service.thumbnail}
-              alt={service.title}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          ) : (
-            <div className="flex h-full w-full items-end bg-indigo-700 p-3" aria-hidden="true">
-              <span className="display-cond text-7xl text-indigo-300 select-none">{code}</span>
-            </div>
-          )}
+          <SafeImage
+            src={service.thumbnail}
+            alt={service.title}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            fallback={<CodeTile code={code} />}
+          />
 
           <span className="font-code absolute left-3 top-3 rounded-sm bg-white px-2 py-0.5 text-xs text-slate-950">
             {code}

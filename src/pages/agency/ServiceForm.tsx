@@ -6,11 +6,10 @@ import { z } from 'zod'
 import { Plus, Trash2, ImageOff, Loader2 } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { PageHeader } from '@/components/admin/PageHeader'
-import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
 import { Button } from '@/components/ui/Button'
-import { getServiceBySlug, createService, updateService } from '@/api/service.api'
+import { createService, updateService } from '@/api/service.api'
 import { getCategories } from '@/api/category.api'
 import type { Service, ServiceCategory } from '@/types'
 import { PriceType } from '@/types'
@@ -48,11 +47,11 @@ interface SelectProps {
 }
 
 function Select({ label, error, value, onChange, options, placeholder, disabled }: SelectProps) {
-  const id = label?.toLowerCase().replace(/\s+/g, '-')
+  const id = `field-${label?.toLowerCase().replace(/\s+/g, '-')}`
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={id} className="block text-sm font-medium text-slate-700 mb-1.5">
+        <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-slate-800">
           {label}
         </label>
       )}
@@ -61,11 +60,13 @@ function Select({ label, error, value, onChange, options, placeholder, disabled 
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
         className={cn(
-          'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white text-slate-900 outline-none transition-all duration-150',
-          'focus:ring-2 focus:ring-indigo-500 focus:border-transparent',
-          'disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-50',
-          error && 'border-red-400 focus:ring-red-400'
+          'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition-[box-shadow,border-color] duration-150',
+          'focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600',
+          'disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-50',
+          error && 'border-danger-600 focus:border-danger-600 focus:ring-danger-600'
         )}
       >
         {placeholder && (
@@ -79,7 +80,11 @@ function Select({ label, error, value, onChange, options, placeholder, disabled 
           </option>
         ))}
       </select>
-      {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
+      {error && (
+        <p id={`${id}-error`} role="alert" className="mt-1 text-xs font-medium text-danger-700">
+          {error}
+        </p>
+      )}
     </div>
   )
 }
@@ -123,32 +128,28 @@ function ThumbnailUpload({
 
   return (
     <div className="space-y-3">
-      <label className="block text-sm font-medium text-slate-700">Thumbnail</label>
-      <div
+      <p className="text-sm font-semibold text-slate-800">Thumbnail</p>
+      <button
+        type="button"
         onClick={() => fileRef.current?.click()}
-        className="relative w-full h-40 rounded-xl border-2 border-dashed border-slate-200 overflow-hidden cursor-pointer hover:border-indigo-300 transition-colors flex items-center justify-center bg-slate-50"
+        aria-label={preview ? 'Change thumbnail' : 'Upload thumbnail'}
+        className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 transition-colors hover:border-indigo-600"
       >
         {preview ? (
-          <img src={preview} alt="Thumbnail preview" className="w-full h-full object-cover" />
+          <img src={preview} alt="Thumbnail preview" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex flex-col items-center gap-2 text-slate-400">
-            <ImageOff className="w-8 h-8" />
-            <span className="text-xs">Click to upload thumbnail</span>
-          </div>
+          <span className="flex flex-col items-center gap-2 text-slate-700">
+            <ImageOff className="h-7 w-7" aria-hidden="true" />
+            <span className="text-sm font-semibold">Upload a thumbnail</span>
+          </span>
         )}
         {uploading && (
-          <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
-          </div>
+          <span className="absolute inset-0 flex items-center justify-center bg-white/70" role="status" aria-label="Uploading">
+            <Loader2 className="h-6 w-6 animate-spin text-indigo-700 motion-reduce:animate-none" />
+          </span>
         )}
-      </div>
-      <input
-        ref={fileRef}
-        type="file"
-        className="hidden"
-        accept="image/*"
-        onChange={handleFile}
-      />
+      </button>
+      <input ref={fileRef} type="file" className="sr-only" tabIndex={-1} aria-hidden="true" accept="image/*" onChange={handleFile} />
       {preview && (
         <button
           type="button"
@@ -157,7 +158,7 @@ function ThumbnailUpload({
             onChange('')
             if (fileRef.current) fileRef.current.value = ''
           }}
-          className="text-xs text-red-700 hover:text-red-700 font-medium"
+          className="touch-link text-sm font-semibold text-danger-700 hover:underline underline-offset-4"
         >
           Remove thumbnail
         </button>
@@ -183,46 +184,54 @@ function DynamicList({
   placeholder?: string
 }) {
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <label className="block text-sm font-medium text-slate-700">{label}</label>
+    <fieldset className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <legend className="text-sm font-semibold text-slate-800">{label}</legend>
         <Button
           type="button"
           variant="ghost"
           size="sm"
           onClick={() => fieldArray.append({ value: '' })}
-          leftIcon={<Plus className="w-3.5 h-3.5" />}
+          leftIcon={<Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+          aria-label={`Add ${label.toLowerCase().replace(/s$/, '')}`}
         >
           Add
         </Button>
       </div>
       {fieldArray.fields.length === 0 ? (
-        <p className="text-xs text-slate-400 italic">No {label.toLowerCase()} added yet.</p>
+        <p className="text-sm text-slate-700">None added yet.</p>
       ) : (
         <div className="space-y-2">
           {fieldArray.fields.map((field: { id: string }, index: number) => (
             <div key={field.id} className="flex items-center gap-2">
               <input
                 {...registerFn(`${fieldName}.${index}.value` as any)}
-                placeholder={placeholder ?? `Enter ${label.toLowerCase().replace(/s$/, '')}…`}
-                className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                aria-label={`${label.replace(/s$/, '')} ${index + 1}`}
+                placeholder={placeholder ?? `Enter ${label.toLowerCase().replace(/s$/, '')}`}
+                className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition-[box-shadow,border-color] placeholder:text-slate-500 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600"
               />
               <button
                 type="button"
                 onClick={() => fieldArray.remove(index)}
-                className="p-2 rounded-lg text-slate-400 hover:text-red-700 hover:bg-red-50 transition-colors"
+                aria-label={`Remove ${label.replace(/s$/, '').toLowerCase()} ${index + 1}`}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-danger-50 hover:text-danger-700"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           ))}
         </div>
       )}
-    </div>
+    </fieldset>
   )
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
+
+const CURRENCY_OPTIONS = [
+  { label: 'BDT (৳)', value: 'BDT' },
+  { label: 'USD ($)', value: 'USD' },
+] as const
 
 const PRICE_TYPE_OPTIONS = [
   { label: 'Fixed', value: 'FIXED' },
@@ -255,7 +264,7 @@ export default function ServiceForm() {
 
   // Existing service (edit mode)
   const { data: existingService, loading: serviceLoading } = useApi<Service | null>(
-    () => (isEdit ? getServiceBySlug(id!) : Promise.resolve(null)),
+    () => (isEdit ? apiClient.get<{ data: Service }>(`/services/${id}`).then((r) => r.data.data) : Promise.resolve(null)),
     { immediate: isEdit, deps: [id] }
   )
 
@@ -264,6 +273,7 @@ export default function ServiceForm() {
     control,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -273,7 +283,7 @@ export default function ServiceForm() {
       description: '',
       price: 0,
       priceType: 'FIXED',
-      currency: 'USD',
+      currency: 'BDT',
       duration: null,
       durationUnit: '',
       features: [],
@@ -294,7 +304,7 @@ export default function ServiceForm() {
         description: existingService.description ?? '',
         price: existingService.price ?? 0,
         priceType: normalizePriceType(existingService.priceType),
-        currency: existingService.currency ?? 'USD',
+        currency: existingService.currency ?? 'BDT',
         duration: existingService.duration ?? null,
         durationUnit: existingService.durationUnit ?? '',
         features: (existingService.features ?? []).map((v: string) => ({ value: v })),
@@ -342,93 +352,99 @@ export default function ServiceForm() {
 
   if (loading) {
     return (
-      <div className="max-w-2xl space-y-6 animate-pulse">
-        <div className="h-8 bg-slate-200 rounded w-1/3" />
-        <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+      <div className="max-w-3xl space-y-6" aria-busy="true" aria-label="Loading form">
+        <div className="h-8 w-1/3 animate-pulse rounded bg-slate-200 motion-reduce:animate-none" />
+        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-10 bg-slate-100 rounded" />
+            <div key={i} className="h-11 animate-pulse rounded bg-slate-100 motion-reduce:animate-none" />
           ))}
         </div>
       </div>
     )
   }
 
+  const currentCurrency = watch('currency')
+  const currencyOptions = CURRENCY_OPTIONS.some((o) => o.value === currentCurrency) || !currentCurrency
+    ? CURRENCY_OPTIONS
+    : [...CURRENCY_OPTIONS, { label: currentCurrency, value: currentCurrency }]
+
+  const group = 'space-y-5 border-t border-slate-200 pt-6'
+  const groupTitle = 'font-display text-lg font-bold text-slate-950'
+
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-3xl">
       <PageHeader
-        title={isEdit ? 'Edit Service' : 'New Service'}
-        description={isEdit ? 'Update your service details' : 'Create a new service for clients to book'}
+        title={isEdit ? 'Edit service' : 'New service'}
+        description={isEdit ? 'Update how this service appears to clients' : 'Describe a service clients can book from your agency'}
       />
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Basic Info */}
-        <Card>
-          <CardHeader>
-            <h2 className="text-sm font-semibold text-slate-700">Basic Information</h2>
-          </CardHeader>
-          <CardBody className="space-y-5">
-            <Input
-              label="Title"
-              placeholder="e.g. Business Visa Application"
-              error={errors.title?.message}
-              {...register('title')}
-            />
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8 rounded-xl border border-slate-200 bg-white p-5 shadow-card sm:p-8">
+        <section className="space-y-5" aria-labelledby="sf-basic">
+          <h2 id="sf-basic" className={groupTitle}>Basics</h2>
+          <Input
+            label="Title"
+            placeholder="e.g. Student visa application support"
+            error={errors.title?.message}
+            aria-invalid={errors.title ? true : undefined}
+            {...register('title')}
+          />
+          <Controller
+            name="categoryId"
+            control={control}
+            render={({ field }) => (
+              <Select
+                label="Category"
+                value={field.value}
+                onChange={field.onChange}
+                placeholder="Select a category"
+                error={errors.categoryId?.message}
+                options={categories.map((c) => ({ label: c.name, value: String(c.id) }))}
+              />
+            )}
+          />
+          <Textarea
+            label="Description"
+            placeholder="What is included, how you work, and what clients should expect"
+            rows={5}
+            error={errors.description?.message}
+            aria-invalid={errors.description ? true : undefined}
+            {...register('description')}
+          />
+        </section>
 
+        <section className={group} aria-labelledby="sf-pricing">
+          <h2 id="sf-pricing" className={groupTitle}>Pricing</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Input
+              label="Price"
+              type="number"
+              step="0.01"
+              min="0"
+              inputMode="decimal"
+              placeholder="0"
+              error={errors.price?.message}
+              aria-invalid={errors.price ? true : undefined}
+              {...register('price', { valueAsNumber: true })}
+            />
             <Controller
-              name="categoryId"
+              name="currency"
               control={control}
               render={({ field }) => (
                 <Select
-                  label="Category"
+                  label="Currency"
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Select a category…"
-                  error={errors.categoryId?.message}
-                  options={categories.map((c) => ({ label: c.name, value: String(c.id) }))}
+                  error={errors.currency?.message}
+                  options={currencyOptions}
                 />
               )}
             />
-
-            <Textarea
-              label="Description"
-              placeholder="Describe the service in detail…"
-              rows={5}
-              error={errors.description?.message}
-              {...register('description')}
-            />
-          </CardBody>
-        </Card>
-
-        {/* Pricing */}
-        <Card>
-          <CardHeader>
-            <h2 className="text-sm font-semibold text-slate-700">Pricing</h2>
-          </CardHeader>
-          <CardBody className="space-y-5">
-            <div className="grid grid-cols-2 gap-4">
-              <Input
-                label="Price"
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="0.00"
-                error={errors.price?.message}
-                {...register('price', { valueAsNumber: true })}
-              />
-              <Input
-                label="Currency"
-                placeholder="USD"
-                error={errors.currency?.message}
-                {...register('currency')}
-              />
-            </div>
-
             <Controller
               name="priceType"
               control={control}
               render={({ field }) => (
                 <Select
-                  label="Price Type"
+                  label="Price type"
                   value={field.value}
                   onChange={field.onChange}
                   error={errors.priceType?.message}
@@ -436,106 +452,76 @@ export default function ServiceForm() {
                 />
               )}
             />
-          </CardBody>
-        </Card>
+          </div>
+        </section>
 
-        {/* Duration */}
-        <Card>
-          <CardHeader>
-            <h2 className="text-sm font-semibold text-slate-700">Duration (optional)</h2>
-          </CardHeader>
-          <CardBody className="space-y-5">
-            <div className="grid grid-cols-2 gap-4">
-              <Input
-                label="Duration"
-                type="number"
-                min="1"
-                placeholder="e.g. 7"
-                error={errors.duration?.message}
-                {...register('duration', { valueAsNumber: true, setValueAs: (v) => (v === '' ? null : Number(v)) })}
-              />
-              <Input
-                label="Unit"
-                placeholder="e.g. days, hours, weeks"
-                error={errors.durationUnit?.message}
-                {...register('durationUnit')}
-              />
-            </div>
-          </CardBody>
-        </Card>
-
-        {/* Features & Requirements */}
-        <Card>
-          <CardHeader>
-            <h2 className="text-sm font-semibold text-slate-700">Features & Requirements</h2>
-          </CardHeader>
-          <CardBody className="space-y-6">
-            <DynamicList
-              label="Features"
-              fieldArray={featuresArray}
-              fieldName="features"
-              registerFn={register}
-              placeholder="e.g. Fast processing time"
+        <section className={group} aria-labelledby="sf-duration">
+          <h2 id="sf-duration" className={groupTitle}>Duration <span className="text-sm font-normal text-slate-700">(optional)</span></h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Input
+              label="Length"
+              type="number"
+              min="1"
+              placeholder="e.g. 7"
+              error={errors.duration?.message}
+              {...register('duration', { valueAsNumber: true, setValueAs: (v) => (v === '' ? null : Number(v)) })}
             />
-            <div className="border-t border-slate-100" />
-            <DynamicList
-              label="Requirements"
-              fieldArray={requirementsArray}
-              fieldName="requirements"
-              registerFn={register}
-              placeholder="e.g. Valid passport copy"
+            <Input
+              label="Unit"
+              placeholder="days, weeks, hours"
+              error={errors.durationUnit?.message}
+              {...register('durationUnit')}
             />
-          </CardBody>
-        </Card>
+          </div>
+        </section>
 
-        {/* Media */}
-        <Card>
-          <CardHeader>
-            <h2 className="text-sm font-semibold text-slate-700">Media</h2>
-          </CardHeader>
-          <CardBody>
-            <ThumbnailUpload currentUrl={thumbnailUrl} onChange={setThumbnailUrl} />
-          </CardBody>
-        </Card>
+        <section className={group} aria-labelledby="sf-lists">
+          <h2 id="sf-lists" className={groupTitle}>Features and requirements</h2>
+          <DynamicList
+            label="Features"
+            fieldArray={featuresArray}
+            fieldName="features"
+            registerFn={register}
+            placeholder="e.g. Fast processing"
+          />
+          <DynamicList
+            label="Requirements"
+            fieldArray={requirementsArray}
+            fieldName="requirements"
+            registerFn={register}
+            placeholder="e.g. Valid passport copy"
+          />
+        </section>
 
-        {/* Settings */}
-        <Card>
-          <CardHeader>
-            <h2 className="text-sm font-semibold text-slate-700">Settings</h2>
-          </CardHeader>
-          <CardBody>
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
-                {...register('isActive')}
-              />
-              <span className="text-sm font-medium text-slate-700">
-                Service is active (visible to clients)
-              </span>
-            </label>
-          </CardBody>
-        </Card>
+        <section className={group} aria-labelledby="sf-media">
+          <h2 id="sf-media" className={groupTitle}>Media</h2>
+          <ThumbnailUpload currentUrl={thumbnailUrl} onChange={setThumbnailUrl} />
+        </section>
 
-        {/* Error */}
+        <section className={group} aria-labelledby="sf-visibility">
+          <h2 id="sf-visibility" className={groupTitle}>Visibility</h2>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              className="h-5 w-5 cursor-pointer rounded border-slate-400 text-indigo-700 focus:ring-indigo-600"
+              {...register('isActive')}
+            />
+            <span className="text-sm font-semibold text-slate-900">Active: visible to clients and open for booking</span>
+          </label>
+        </section>
+
         {submitError && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div role="alert" className="rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm font-semibold text-danger-800">
             {submitError}
           </div>
         )}
 
-        {/* Actions */}
-        <div className="flex items-center justify-between gap-4 pt-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => navigate('/agency/services')}
-            disabled={submitting}
-          >
+        <div className="flex items-center justify-between gap-4 border-t border-slate-200 pt-6">
+          <Button type="button" variant="ghost-neutral" onClick={() => navigate('/agency/services')} disabled={submitting}>
             Cancel
           </Button>
           <Button type="submit" isLoading={submitting} disabled={submitting}>
-            {isEdit ? 'Save Changes' : 'Create Service'}
+            {isEdit ? 'Save changes' : 'Create service'}
           </Button>
         </div>
       </form>

@@ -1,100 +1,27 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Search, SlidersHorizontal, ChevronLeft, ChevronRight, Building2, X } from 'lucide-react'
+import { Search, Building2, X } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { useDebounce } from '@/hooks/useDebounce'
 import { getAgencies, type PaginatedAgencies } from '@/api/agency.api'
 import { AgencyCard } from '@/components/agency/AgencyCard'
 import { Button } from '@/components/ui/Button'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { Pagination } from '@/components/ui/Pagination'
 import type { Agency } from '@/types'
-
-// ─── Empty State ──────────────────────────────────────────────────────────────
-
-function EmptyState({ onClear }: { onClear: () => void }) {
-  return (
-    <div className="col-span-full flex flex-col items-center justify-center py-24 text-center">
-      <div className="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center mb-5">
-        <Building2 className="w-9 h-9 text-slate-300" />
-      </div>
-      <h3 className="text-lg font-semibold text-slate-800 mb-2">No agencies found</h3>
-      <p className="text-slate-500 text-sm mb-6 max-w-xs">
-        We couldn't find any agencies matching your search. Try different keywords.
-      </p>
-      <Button variant="outline" onClick={onClear}>
-        Clear Search
-      </Button>
-    </div>
-  )
-}
 
 // ─── Skeleton Card ────────────────────────────────────────────────────────────
 
 function SkeletonAgencyCard() {
   return (
-    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden animate-pulse">
-      <div className="h-20 bg-slate-200" />
-      <div className="px-4 pb-4 pt-10 space-y-3">
-        <div className="h-4 bg-slate-200 rounded w-1/2" />
-        <div className="h-3 bg-slate-200 rounded w-1/3" />
-        <div className="h-3 bg-slate-200 rounded w-2/5" />
-        <div className="h-8 bg-slate-200 rounded" />
+    <div aria-hidden="true" className="overflow-hidden rounded-sm border border-slate-200 bg-white">
+      <div className="h-24 animate-pulse motion-reduce:animate-none bg-slate-200" />
+      <div className="space-y-3 px-4 pb-4 pt-10">
+        <div className="h-4 w-1/2 animate-pulse motion-reduce:animate-none rounded bg-slate-200" />
+        <div className="h-3 w-1/3 animate-pulse motion-reduce:animate-none rounded bg-slate-200" />
+        <div className="h-3 w-2/5 animate-pulse motion-reduce:animate-none rounded bg-slate-200" />
+        <div className="h-10 animate-pulse motion-reduce:animate-none rounded bg-slate-200" />
       </div>
-    </div>
-  )
-}
-
-// ─── Pagination ────────────────────────────────────────────────────────────────
-
-function Pagination({
-  page,
-  totalPages,
-  onPage,
-}: {
-  page: number
-  totalPages: number
-  onPage: (p: number) => void
-}) {
-  if (totalPages <= 1) return null
-  return (
-    <div className="flex items-center justify-center gap-1.5 mt-10">
-      <button
-        onClick={() => onPage(page - 1)}
-        disabled={page === 1}
-        className="w-9 h-9 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-        aria-label="Previous page"
-      >
-        <ChevronLeft className="w-4 h-4" />
-      </button>
-      {Array.from({ length: totalPages }, (_, i) => i + 1)
-        .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
-        .reduce<(number | '...')[]>((acc, p, i, arr) => {
-          if (i > 0 && (p as number) - (arr[i - 1] as number) > 1) acc.push('...')
-          acc.push(p)
-          return acc
-        }, [])
-        .map((p, i) =>
-          p === '...' ? (
-            <span key={`e-${i}`} className="w-9 h-9 flex items-center justify-center text-slate-400 text-sm">…</span>
-          ) : (
-            <button
-              key={p}
-              onClick={() => onPage(p as number)}
-              className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
-                p === page ? 'bg-indigo-700 text-white' : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              {p}
-            </button>
-          )
-        )}
-      <button
-        onClick={() => onPage(page + 1)}
-        disabled={page === totalPages}
-        className="w-9 h-9 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-        aria-label="Next page"
-      >
-        <ChevronRight className="w-4 h-4" />
-      </button>
     </div>
   )
 }
@@ -149,62 +76,64 @@ export default function Agencies() {
     setPage(1)
   }
 
+  const field = 'w-full rounded-lg border border-slate-400 bg-white py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600'
+  const chip = 'inline-flex items-center gap-1.5 rounded-sm bg-indigo-100 py-1 pl-2.5 pr-1 text-xs font-semibold text-indigo-900'
+  const chipX = 'flex h-6 w-6 items-center justify-center rounded-sm hover:bg-indigo-200 pointer-coarse:h-9 pointer-coarse:w-9'
+
   return (
-    <div className="min-h-screen bg-slate-50 pt-20">
-      {/* Page Header */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <h1 className="display-cond text-5xl sm:text-6xl text-slate-950 mb-2">All Agencies</h1>
-          <p className="text-slate-500">
-            {loading ? 'Loading...' : `${meta.total} verified agencies`}
+    <div className="min-h-screen bg-slate-50">
+      <div className="on-ground bg-indigo-700 pb-10 pt-28 text-white sm:pt-32">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h1 className="display-cond text-[clamp(3rem,9vw,5.5rem)] text-white">Agencies</h1>
+          <p className="mt-3 max-w-xl text-base text-indigo-100" aria-live="polite">
+            {loading ? 'Loading agencies' : `${meta.total} ${meta.total === 1 ? 'agency' : 'agencies'} on GlobeAdmit. Verified agencies carry a Verified mark.`}
           </p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Filter Bar */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-8">
-          {/* Search */}
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            <label htmlFor="agency-search" className="sr-only">Search agencies by name</label>
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" aria-hidden="true" />
             <input
-              type="text"
+              id="agency-search"
+              type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search agencies by name..."
-              className="w-full pl-9 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              placeholder="Search agencies by name"
+              className={field + ' pl-9 pr-4'}
             />
           </div>
 
-          {/* City filter */}
-          <div className="relative sm:w-48">
+          <div className="sm:w-48">
+            <label htmlFor="agency-city" className="sr-only">Filter by city</label>
             <input
+              id="agency-city"
               type="text"
               value={cityFilter}
               onChange={(e) => setCityFilter(e.target.value)}
-              placeholder="Filter by city..."
-              className="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              placeholder="City"
+              className={field + ' px-4'}
             />
           </div>
 
-          {/* Verified toggle */}
-          <label className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors text-sm font-medium text-slate-700 flex-shrink-0">
+          <label className="inline-flex min-h-11 flex-shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-slate-400 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-indigo-50">
             <input
               type="checkbox"
               checked={verifiedOnly}
               onChange={(e) => setVerifiedOnly(e.target.checked)}
-              className="w-4 h-4 accent-indigo-600"
+              className="h-4 w-4 accent-indigo-700"
             />
-            Verified Only
+            Verified only
           </label>
 
-          {/* Clear */}
           {hasFilters && (
             <Button
               variant="outline"
               size="md"
               onClick={handleClear}
-              leftIcon={<X className="w-4 h-4" />}
+              leftIcon={<X className="h-4 w-4" aria-hidden="true" />}
               className="flex-shrink-0"
             >
               Clear
@@ -212,49 +141,53 @@ export default function Agencies() {
           )}
         </div>
 
-        {/* Active filter chips */}
         {hasFilters && (
-          <div className="flex flex-wrap gap-2 mb-6">
+          <ul className="mb-6 flex flex-wrap gap-2" aria-label="Active filters">
             {debouncedSearch && (
-              <span className="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 rounded-full px-3 py-1 text-xs font-medium">
-                Search: "{debouncedSearch}"
-                <button onClick={() => setSearchInput('')} className="hover:text-indigo-900">
-                  <X className="w-3 h-3" />
+              <li className={chip}>
+                Search: {debouncedSearch}
+                <button type="button" onClick={() => setSearchInput('')} className={chipX} aria-label="Remove search filter">
+                  <X className="h-3 w-3" aria-hidden="true" />
                 </button>
-              </span>
+              </li>
             )}
             {cityFilter && (
-              <span className="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 rounded-full px-3 py-1 text-xs font-medium">
+              <li className={chip}>
                 City: {cityFilter}
-                <button onClick={() => setCityFilter('')} className="hover:text-indigo-900">
-                  <X className="w-3 h-3" />
+                <button type="button" onClick={() => setCityFilter('')} className={chipX} aria-label="Remove city filter">
+                  <X className="h-3 w-3" aria-hidden="true" />
                 </button>
-              </span>
+              </li>
             )}
             {verifiedOnly && (
-              <span className="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 rounded-full px-3 py-1 text-xs font-medium">
+              <li className={chip}>
                 Verified only
-                <button onClick={() => setVerifiedOnly(false)} className="hover:text-indigo-900">
-                  <X className="w-3 h-3" />
+                <button type="button" onClick={() => setVerifiedOnly(false)} className={chipX} aria-label="Remove verified filter">
+                  <X className="h-3 w-3" aria-hidden="true" />
                 </button>
-              </span>
+              </li>
             )}
+          </ul>
+        )}
+
+        {loading ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading agencies">
+            {Array.from({ length: 6 }).map((_, i) => <SkeletonAgencyCard key={i} />)}
           </div>
+        ) : agencies.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {agencies.map((agency) => <AgencyCard key={agency.id} agency={agency} />)}
+          </div>
+        ) : (
+          <EmptyState
+            icon={Building2}
+            title="No agencies found"
+            description="Try different keywords, another city, or clear the filters."
+            action={{ label: 'Clear search', onClick: handleClear }}
+          />
         )}
 
-        {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {loading
-            ? Array.from({ length: 6 }).map((_, i) => <SkeletonAgencyCard key={i} />)
-            : agencies.length > 0
-            ? agencies.map((agency) => <AgencyCard key={agency.id} agency={agency} />)
-            : <EmptyState onClear={handleClear} />}
-        </div>
-
-        {/* Pagination */}
-        {!loading && (
-          <Pagination page={page} totalPages={meta.totalPages} onPage={setPage} />
-        )}
+        {!loading && <Pagination className="mt-10" currentPage={page} totalPages={meta.totalPages} onPageChange={setPage} />}
       </div>
     </div>
   )

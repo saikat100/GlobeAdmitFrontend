@@ -6,14 +6,17 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
 } from 'recharts'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, formatCurrencyCompact } from '@/lib/utils'
 
 interface RevenueChartProps {
   data: { month: string; revenue: number }[]
   title?: string
+  /** ISO currency code the values are expressed in. */
+  currency?: string
+  /** Short caption under the title, e.g. what each point is. */
+  note?: string
 }
 
 interface TooltipPayload {
@@ -26,60 +29,68 @@ interface CustomTooltipProps {
   active?: boolean
   payload?: TooltipPayload[]
   label?: string
+  currency?: string
 }
 
-function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
+function CustomTooltip({ active, payload, label, currency }: CustomTooltipProps) {
   if (!active || !payload?.length) return null
 
   return (
-    <div className="bg-white border border-slate-200 rounded-lg shadow-md px-3 py-2 text-sm">
-      <p className="font-semibold text-slate-700 mb-1">{label}</p>
+    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-elevated">
+      <p className="mb-1 font-semibold text-slate-700">{label}</p>
       {payload.map((entry) => (
-        <p key={entry.name} className="text-indigo-600 font-medium">
-          {formatCurrency(entry.value)}
+        <p key={entry.name} className="font-semibold text-indigo-700 tabular">
+          {formatCurrency(entry.value, currency)}
         </p>
       ))}
     </div>
   )
 }
 
-export function RevenueChart({ data, title = 'Revenue Overview' }: RevenueChartProps) {
+export function RevenueChart({ data, title = 'Revenue Overview', currency = 'USD', note }: RevenueChartProps) {
+  const summary = data.length
+    ? `${title}: ${data.map((d) => `${d.month} ${formatCurrency(d.revenue, currency)}`).join(', ')}`
+    : title
+
   return (
     <Card>
       <CardHeader>
-        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+        <h3 className="font-display text-base font-bold text-slate-900">{title}</h3>
+        <span className="font-code text-xs text-slate-600">{currency.toUpperCase()}</span>
       </CardHeader>
       <CardBody>
-        <ResponsiveContainer width="100%" height={280}>
-          <LineChart data={data} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#eaeef9" />
-            <XAxis
-              dataKey="month"
-              tick={{ fontSize: 12, fill: '#4f5b82' }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis
-              tick={{ fontSize: 12, fill: '#4f5b82' }}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`}
-            />
-            <Tooltip content={<CustomTooltip />} />
-            <Legend
-              wrapperStyle={{ fontSize: 12, color: '#4f5b82', paddingTop: 12 }}
-            />
-            <Line
-              type="monotone"
-              dataKey="revenue"
-              name="Revenue"
-              stroke="#1636ae"
-              strokeWidth={2.5}
-              dot={{ r: 4, fill: '#1636ae', strokeWidth: 0 }}
-              activeDot={{ r: 6, fill: '#1636ae' }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+        {note && <p className="mb-3 text-xs text-slate-600">{note}</p>}
+        <div role="img" aria-label={summary}>
+          <ResponsiveContainer width="100%" height={280}>
+            <LineChart data={data} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#eaeef9" />
+              <XAxis
+                dataKey="month"
+                tick={{ fontSize: 12, fill: '#4f5b82' }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fontSize: 12, fill: '#4f5b82' }}
+                axisLine={false}
+                tickLine={false}
+                width={64}
+                tickFormatter={(v: number) => formatCurrencyCompact(v, currency)}
+              />
+              <Tooltip content={<CustomTooltip currency={currency} />} />
+              <Line
+                type="linear"
+                dataKey="revenue"
+                name="Revenue"
+                stroke="#1636ae"
+                strokeWidth={2.5}
+                dot={{ r: 4, fill: '#1636ae', strokeWidth: 0 }}
+                activeDot={{ r: 6, fill: '#ffffff', stroke: '#1636ae', strokeWidth: 2.5 }}
+                isAnimationActive={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
       </CardBody>
     </Card>
   )
