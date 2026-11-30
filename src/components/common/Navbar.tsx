@@ -65,7 +65,7 @@ export default function Navbar() {
 
           {/* Logo */}
           <Link to="/" className="flex items-center flex-shrink-0">
-            <img src={logo} alt="Dayfuna" className="h-10 w-auto" />
+            <img src={logo} alt="GlobeAdmit" className="h-10 w-auto" />
           </Link>
 
           {/* Desktop nav links */}

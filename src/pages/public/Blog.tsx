@@ -32,7 +32,7 @@ function EmptyState() {
       </div>
       <h3 className="text-lg font-semibold text-slate-800 mb-2">No blog posts yet</h3>
       <p className="text-sm text-slate-500 max-w-xs">
-        Check back soon for articles, guides, and updates from the Dayfuna team.
+        Check back soon for articles, guides, and updates from the GlobeAdmit team.
       </p>
     </div>
   )
@@ -91,7 +91,7 @@ function BlogCard({ post }: { post: BlogPost }) {
             ) : (
               <User className="w-3.5 h-3.5" />
             )}
-            <span>{post.author?.name ?? 'Dayfuna Team'}</span>
+            <span>{post.author?.name ?? 'GlobeAdmit Team'}</span>
           </div>
 
           {date && (
@@ -141,7 +141,7 @@ export default function Blog() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-3">Blog</h1>
           <p className="text-slate-500 max-w-xl mx-auto text-base">
-            Articles, guides, and updates from the Dayfuna team.
+            Articles, guides, and updates from the GlobeAdmit team.
           </p>
         </div>
       </div>

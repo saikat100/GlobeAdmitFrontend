@@ -1,8 +1,8 @@
-# Dayfuna
+# GlobeAdmit
 
-A full-stack multi-vendor service marketplace connecting clients with verified agencies for visa processing, apartment rentals, university applications, legal support, and more.
+A full-stack multi-vendor marketplace for students studying abroad, connecting clients with verified agencies for visa processing, university applications, legal support, document translation, immigration consultation and health insurance.
 
-This repository is the **frontend** only. The API lives in a separate repository: [saikat100/DayfunaAPI](https://github.com/saikat100/DayfunaAPI).
+This repository is the **frontend** only. The API lives in a separate repository: [saikat100/GlobeAdmitBackend](https://github.com/saikat100/GlobeAdmitBackend).
 
 ---
 
@@ -21,7 +21,7 @@ This repository is the **frontend** only. The API lives in a separate repository
 ## Project Structure
 
 ```
-Dayfuna/
+GlobeAdmit/
 ├── src/
 │   ├── api/                # Axios API clients
 │   ├── components/         # Reusable UI components
@@ -53,13 +53,13 @@ Dayfuna/
 ### Prerequisites
 
 - Node.js 18+
-- The [DayfunaAPI](https://github.com/saikat100/DayfunaAPI) backend running (locally or remotely)
+- The [GlobeAdmitBackend](https://github.com/saikat100/GlobeAdmitBackend) backend running (locally or remotely)
 
 ### Setup
 
 ```bash
-git clone https://github.com/saikat100/Dayfuna-new.git
-cd Dayfuna-new
+git clone https://github.com/saikat100/GlobeAdmitFrontend.git
+cd GlobeAdmitFrontend
 npm install
 ```
 
@@ -67,7 +67,7 @@ Create a `.env` pointing at your backend:
 
 ```env
 VITE_API_URL=http://localhost:8000/api/v1
-VITE_APP_NAME=Dayfuna
+VITE_APP_NAME=GlobeAdmit
 ```
 
 For production builds, Vite automatically picks up `.env.production` instead — set `VITE_API_URL` there to the deployed API's URL.

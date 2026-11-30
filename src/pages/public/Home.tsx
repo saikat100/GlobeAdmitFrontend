@@ -47,12 +47,11 @@ function SkeletonCard() {
 
 const CATEGORY_OPTIONS = [
   'Visa Processing',
-  'Pre Visa Processing',
-  'Document Processing',
-  'Apartment Rent',
   'University Application',
-  'Law Support',
-  'Air Ticket Booking',
+  'Legal Support',
+  'Document Translation',
+  'Immigration Consultation',
+  'Health Insurance',
 ]
 
 // ─── Testimonials ──────────────────────────────────────────────────────────────
@@ -60,7 +59,7 @@ const CATEGORY_OPTIONS = [
 const TESTIMONIALS = [
   {
     quote:
-      'Excellent experience booking through Dayfuna. The visa processing agency handled everything smoothly. Got my visa in record time!',
+      'Excellent experience booking through GlobeAdmit. The visa processing agency handled everything smoothly. Got my student visa in record time!',
     name: 'Sarah Chen',
     role: 'Software Engineer',
     initials: 'SC',
@@ -69,16 +68,16 @@ const TESTIMONIALS = [
   },
   {
     quote:
-      'Found the perfect apartment through Dayfuna. The agency was professional and responsive. Highly recommend this platform!',
+      'Got my transcripts translated and my student health insurance sorted through GlobeAdmit. Professional, fast and responsive. Highly recommend!',
     name: 'Mohammed Al-Rashid',
-    role: 'Business Consultant',
+    role: 'International Student',
     initials: 'MA',
     rating: 5,
     gradient: 'from-purple-400 to-purple-600',
   },
   {
     quote:
-      'Used Dayfuna for university application assistance. The team guided me through the entire process. Now studying at my dream school!',
+      'Used GlobeAdmit for university application assistance. The team guided me through the entire process. Now studying at my dream school!',
     name: 'Priya Sharma',
     role: 'Graduate Student',
     initials: 'PS',
@@ -108,9 +107,9 @@ const PLACEHOLDER_AGENCIES: Agency[] = [
   {
     id: 2,
     userId: 2,
-    name: 'Premier Apartments BD',
-    slug: 'premier-apartments-bd',
-    description: 'Premium apartment rentals in major cities.',
+    name: 'LinguaCert Translation',
+    slug: 'linguacert-translation',
+    description: 'Certified document translation for admissions and visas.',
     city: 'Chittagong',
     country: 'Bangladesh',
     isVerified: true,
@@ -251,7 +250,7 @@ export default function Home() {
             </h1>
 
             <p className="text-lg md:text-xl text-indigo-100/90 mb-10 leading-relaxed max-w-2xl">
-              Connect with verified agencies for visa processing, apartment rentals, university applications, legal support & more — all in one place.
+              Connect with verified agencies for visa processing, university applications, legal support, document translation, immigration consultation & health insurance — everything for your study abroad journey, in one place.
             </p>
 
             {/* CTA Buttons */}
@@ -319,7 +318,7 @@ export default function Home() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search visa, apartment, university..."
+                  placeholder="Search visa, university, insurance..."
                   className="flex-1 py-3 pr-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none bg-transparent min-w-0"
                 />
               </div>
@@ -457,7 +456,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── 5. WHY DAYFUNA (TRUST) ────────────────────────────────────── */}
+      {/* ─── 5. WHY GLOBEADMIT (TRUST) ────────────────────────────────────── */}
       <section className="py-16 bg-gradient-to-br from-indigo-600 to-purple-700 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -624,7 +623,7 @@ export default function Home() {
           </h2>
 
           <p className="text-indigo-100/90 text-lg mb-10 max-w-lg mx-auto leading-relaxed">
-            Join thousands of satisfied clients who found the right service on Dayfuna.
+            Join thousands of satisfied clients who found the right service on GlobeAdmit.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

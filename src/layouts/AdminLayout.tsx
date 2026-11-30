@@ -56,7 +56,7 @@ function DarkSidebar({
       {/* Sidebar header */}
       <div className="flex items-center justify-between px-4 h-16 border-b border-slate-700 flex-shrink-0">
         <Link to="/admin" className="inline-flex items-center bg-white rounded-lg px-2.5 py-1 shadow-sm">
-          <img src={logo} alt="Dayfuna" className="h-7 w-auto" />
+          <img src={logo} alt="GlobeAdmit" className="h-7 w-auto" />
         </Link>
         <button
           className="lg:hidden p-1 rounded-md text-slate-400 hover:text-slate-200"

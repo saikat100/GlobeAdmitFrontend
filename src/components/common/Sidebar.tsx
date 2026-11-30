@@ -60,7 +60,7 @@ export default function Sidebar({
               dark && 'bg-white rounded-lg px-2.5 py-1 shadow-sm'
             )}
           >
-            <img src={logo} alt="Dayfuna" className="h-7 w-auto" />
+            <img src={logo} alt="GlobeAdmit" className="h-7 w-auto" />
           </Link>
         )}
         <button
@@ -120,7 +120,7 @@ export default function Sidebar({
       {/* Footer */}
       {!collapsed && (
         <div className={cn('px-4 py-3 border-t', dark ? 'border-slate-800' : 'border-slate-100')}>
-          <p className={cn('text-xs', dark ? 'text-slate-600' : 'text-slate-400')}>© 2024 Dayfuna</p>
+          <p className={cn('text-xs', dark ? 'text-slate-600' : 'text-slate-400')}>© 2024 GlobeAdmit</p>
         </div>
       )}
     </div>

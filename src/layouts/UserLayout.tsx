@@ -61,7 +61,7 @@ export default function UserLayout() {
       {/* Sidebar */}
       <Sidebar
         items={sidebarItems}
-        title="Dayfuna"
+        title="GlobeAdmit"
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
       />

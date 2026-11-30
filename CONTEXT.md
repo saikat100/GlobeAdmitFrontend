@@ -1,14 +1,29 @@
-# DayfunaFrontend — Context
+# GlobeAdmitFrontend — Context
 
-Web app for **Dayfuna**, a multi-vendor service marketplace. Clients (USER) browse and book services from verified agencies (AGENCY); admins (ADMIN) run the platform. This repo is the React SPA; it talks to `DayfunaBackend` over REST.
+Web app for **GlobeAdmit**, a multi-vendor service marketplace. Clients (USER) browse and book services from verified agencies (AGENCY); admins (ADMIN) run the platform. This repo is the React SPA; it talks to `GlobeAdmitBackend` over REST.
 
 Sibling repos (each has its own git):
 
 | Folder | What | Remote |
 |---|---|---|
-| `DayfunaFrontend` (this) | React + Vite web app | `saikat100/Dayfuna-new` |
-| `DayfunaBackend` | Express + Prisma + MySQL API | `saikat100/DayfunaAPI` |
-| `DayfunaMobileApp` | React Native app | — |
+| `GlobeAdmitFrontend` (this) | React + Vite web app | `saikat100/GlobeAdmitFrontend` |
+| `GlobeAdmitBackend` | Express + Prisma + MySQL API | `saikat100/GlobeAdmitBackend` |
+| `GlobeAdmitMobileApp` | React Native app | — |
+
+## Business
+
+**GlobeAdmit** is a multi-vendor marketplace for **students going abroad to study**. Clients (USER) book services from verified agencies (AGENCY); admins (ADMIN) run the platform. Domain: globeadmit.
+
+Service categories (seeded in `GlobeAdmitBackend/prisma/seed.ts`):
+
+1. Visa Processing
+2. University Application
+3. Legal Support
+4. Document Translation
+5. Immigration Consultation
+6. Health Insurance
+
+Sister business: **Dayfuna** (Airbnb-style stays & travel). The two products share the same codebase structure but are separate apps with separate databases, repos and deployments. Apartment Rental and Travel Packages belong to Dayfuna, not here.
 
 ## Stack
 
@@ -20,7 +35,7 @@ Path alias: `@/` → `src/`.
 
 | Command | Purpose |
 |---|---|
-| `npm run dev` | Vite dev server on `http://localhost:5173` (proxies `/api` → `http://localhost:8000`) |
+| `npm run dev` | Vite dev server on `http://localhost:5174` (proxies `/api` → `http://localhost:8001`) |
 | `npm run build` | Production build (`vite build`; README says "TypeScript check", the script is only `vite build`) |
 | `npm run preview` | Preview the build |
 | `npm run lint` | ESLint |
@@ -32,8 +47,8 @@ Note: `eslint.config.js` only lints `**/*.{js,jsx}`, so the `.ts/.tsx` source is
 Create `.env` (not committed; use `.env.production` for builds):
 
 ```
-VITE_API_URL=http://localhost:8000/api/v1
-VITE_APP_NAME=Dayfuna
+VITE_API_URL=http://localhost:8001/api/v1
+VITE_APP_NAME=GlobeAdmit
 ```
 
 `src/api/client.ts` reads `import.meta.env.VITE_API_URL` as the Axios `baseURL`.
@@ -81,13 +96,11 @@ src/
 
 ## Backend contract
 
-Base `/api/v1`. Responses are `{ success, data, message }` style with pagination for lists. See `DayfunaBackend/CONTEXT.md` for endpoints and the data model.
+Base `/api/v1`. Responses are `{ success, data, message }` style with pagination for lists. See `GlobeAdmitBackend/CONTEXT.md` for endpoints and the data model.
 
 ## Deployment
 
-Push to `main` → `.github/workflows/deploy.yml` SSHes to the host and runs `/root/deploy-frontend.sh`. Secrets: `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`.
-
-**Local state to know:** after the folder restructure, `.github/workflows/deploy.yml`, `.claude/skills/frontend-design/*` and the remote `.gitignore` exist on `origin/main` but are missing/different in the working tree (`git reset origin/main` showed them as deleted/modified). Restore with `git checkout -- .github .claude .gitignore` before committing, otherwise pushing would delete the deploy workflow.
+**No deploy workflow yet.** The copied Dayfuna `deploy.yml` was deliberately not committed (it would deploy to Dayfuna's server). Add a GlobeAdmit workflow/server script before enabling auto-deploy.
 
 ## Gotchas
 

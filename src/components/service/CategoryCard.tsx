@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom'
 import {
-  Home,
   Globe,
   Languages,
   GraduationCap,
   Scale,
-  Plane,
   Compass,
   ShieldCheck,
   Briefcase,
@@ -45,15 +43,6 @@ const categoryConfigMap: Record<string, CategoryConfig> = {
     countColor: 'text-indigo-600',
     ring: 'ring-indigo-200/80',
   },
-  'apartment rental': {
-    Icon: Home,
-    bg: 'bg-gradient-to-br from-blue-50 to-blue-100/70',
-    iconBg: 'bg-blue-500 shadow-blue-200',
-    arrowBg: 'bg-blue-500',
-    textColor: 'text-blue-900',
-    countColor: 'text-blue-600',
-    ring: 'ring-blue-200/80',
-  },
   'university application': {
     Icon: GraduationCap,
     bg: 'bg-gradient-to-br from-emerald-50 to-emerald-100/70',
@@ -71,15 +60,6 @@ const categoryConfigMap: Record<string, CategoryConfig> = {
     textColor: 'text-amber-900',
     countColor: 'text-amber-600',
     ring: 'ring-amber-200/80',
-  },
-  'travel packages': {
-    Icon: Plane,
-    bg: 'bg-gradient-to-br from-rose-50 to-rose-100/70',
-    iconBg: 'bg-rose-500 shadow-rose-200',
-    arrowBg: 'bg-rose-500',
-    textColor: 'text-rose-900',
-    countColor: 'text-rose-600',
-    ring: 'ring-rose-200/80',
   },
   'document translation': {
     Icon: Languages,

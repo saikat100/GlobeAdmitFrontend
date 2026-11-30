@@ -98,7 +98,7 @@ export default function BlogDetail() {
                   </span>
                 )}
                 <span className="font-medium text-slate-700">
-                  {blog.author?.name ?? 'Dayfuna Team'}
+                  {blog.author?.name ?? 'GlobeAdmit Team'}
                 </span>
               </div>
 

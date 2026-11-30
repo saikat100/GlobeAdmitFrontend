@@ -56,10 +56,10 @@ export default function Footer() {
           {/* Brand column */}
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Link to="/" className="inline-flex items-center bg-white rounded-lg px-3 py-1.5 mb-3 shadow-sm">
-              <img src={logo} alt="Dayfuna" className="h-8 w-auto" />
+              <img src={logo} alt="GlobeAdmit" className="h-8 w-auto" />
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed max-w-[220px]">
-              Your trusted service marketplace for all your visa, travel, and document needs.
+              Your trusted marketplace for every step of studying abroad.
             </p>
           </div>
 
@@ -140,7 +140,7 @@ export default function Footer() {
         {/* Bottom row */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-slate-500 order-2 sm:order-1">
-            &copy; 2024 Dayfuna. All rights reserved.
+            &copy; 2024 GlobeAdmit. All rights reserved.
           </p>
           <div className="flex items-center gap-3 order-1 sm:order-2">
             <a

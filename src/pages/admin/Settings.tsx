@@ -45,9 +45,9 @@ function ToggleSwitch({
 
 function GeneralSettingsCard() {
   // TODO: fetch initial values from API
-  const [siteName, setSiteName] = useState('Dayfuna')
-  const [tagline, setTagline] = useState('Find and book travel services with ease')
-  const [supportEmail, setSupportEmail] = useState('support@dayfuna.com')
+  const [siteName, setSiteName] = useState('GlobeAdmit')
+  const [tagline, setTagline] = useState('Everything you need to study abroad, in one place')
+  const [supportEmail, setSupportEmail] = useState('support@globeadmit.com')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
 
@@ -158,7 +158,7 @@ function CommissionSettingsCard() {
 
           <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
             <p className="text-sm text-slate-700">
-              <span className="font-semibold">Example:</span> On a $1,000 booking, Dayfuna
+              <span className="font-semibold">Example:</span> On a $1,000 booking, GlobeAdmit
               receives{' '}
               <span className="font-semibold text-emerald-600">
                 ${((1000 * commissionRate) / 100).toFixed(2)}

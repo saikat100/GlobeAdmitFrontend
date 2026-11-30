@@ -16,7 +16,7 @@ export default function AuthLayout() {
         <div className="text-center text-white max-w-xs">
           {/* Logo */}
           <div className="inline-flex items-center bg-white rounded-xl px-4 py-2.5 mb-5 shadow-md">
-            <img src={logo} alt="Dayfuna" className="h-10 w-auto" />
+            <img src={logo} alt="GlobeAdmit" className="h-10 w-auto" />
           </div>
           {/* Tagline */}
           <p className="text-indigo-200 text-base mb-10">Your trusted service marketplace</p>
@@ -37,7 +37,7 @@ export default function AuthLayout() {
         <div className="w-full max-w-md mx-auto">
           {/* Mobile brand */}
           <div className="lg:hidden text-center mb-8">
-            <img src={logo} alt="Dayfuna" className="h-11 w-auto mx-auto" />
+            <img src={logo} alt="GlobeAdmit" className="h-11 w-auto mx-auto" />
             <p className="text-slate-500 text-sm mt-2">Your trusted service marketplace</p>
           </div>
           <Outlet />

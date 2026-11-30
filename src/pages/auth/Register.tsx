@@ -136,7 +136,7 @@ export default function Register() {
       <div className="w-full">
         <div className="mb-8 text-center">
           <h2 className="text-2xl font-bold text-slate-900">Create your account</h2>
-          <p className="mt-1 text-sm text-slate-500">How would you like to use Dayfuna?</p>
+          <p className="mt-1 text-sm text-slate-500">How would you like to use GlobeAdmit?</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -258,7 +258,7 @@ export default function Register() {
               <input
                 id="agencyName"
                 type="text"
-                placeholder="Acme Travel Agency"
+                placeholder="Acme Education Consultancy"
                 {...register('agencyName')}
                 className={`block w-full rounded-lg border pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${
                   errors.agencyName
