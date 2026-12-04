@@ -68,3 +68,6 @@ Thumbs.db
 
 # ─── Claude Code ──────────────────────────────────────────────────────────────
 .claude/
+
+# Server deploy workflow: kept local until the VPS and GitHub secrets are set up (see PROJECTS.md)
+.github/workflows/deploy.yml
