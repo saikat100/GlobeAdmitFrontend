@@ -1,20 +1,16 @@
 # ─── Dependencies ─────────────────────────────────────────────────────────────
 node_modules/
 
-# ─── Build Output ─────────────────────────────────────────────────────────────
+# ─── Build output ─────────────────────────────────────────────────────────────
 dist/
 dist-ssr/
 build/
+*.tsbuildinfo
 
-# ─── Environment Variables ────────────────────────────────────────────────────
+# ─── Environment variables ────────────────────────────────────────────────────
 .env
-.env.local
-.env.development
-.env.development.local
-.env.test
-.env.test.local
-.env.production
-.env.production.local
+.env.*
+!.env.example
 
 # ─── Logs ─────────────────────────────────────────────────────────────────────
 logs/
@@ -25,25 +21,37 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# ─── Runtime / PIDs ───────────────────────────────────────────────────────────
-pids/
-*.pid
-*.seed
-*.pid.lock
-
-# ─── Testing & Coverage ───────────────────────────────────────────────────────
+# ─── Testing and coverage ─────────────────────────────────────────────────────
 coverage/
 .nyc_output/
+playwright-report/
+test-results/
 
-# ─── Cache ────────────────────────────────────────────────────────────────────
+# ─── Caches ───────────────────────────────────────────────────────────────────
 .cache/
 .eslintcache
 .parcel-cache/
 .vite/
-*.tsbuildinfo
 
-# ─── Uploads / Media ──────────────────────────────────────────────────────────
+# ─── User uploads and media ───────────────────────────────────────────────────
 public/uploads/
+
+# ─── Secrets and credentials (never commit) ────────────────────────────────────
+*.pem
+*.key
+*.p12
+*.p8
+*.pfx
+*.crt
+*.cer
+*.mobileprovision
+*.jks
+*.keystore
+!debug.keystore
+keystore.properties
+service-account*.json
+google-services.json
+GoogleService-Info.plist
 
 # ─── OS ───────────────────────────────────────────────────────────────────────
 .DS_Store
@@ -59,15 +67,26 @@ Thumbs.db
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea/
+*.iml
 *.suo
-*.ntvs*
-*.njsproj
-*.sln
 *.sw?
-*.local
 
-# ─── Claude Code ──────────────────────────────────────────────────────────────
+# ─── Local tooling and AI assistants (machine-specific, regenerated) ──────────
 .claude/
+.impeccable/config.local.json
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/shots/
 
-# Server deploy workflow: kept local until the VPS and GitHub secrets are set up (see PROJECTS.md)
+# ─── Scratch ──────────────────────────────────────────────────────────────────
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig
+*.rej
+*.local
+# ─── Server deploy workflow: local until the VPS and GitHub secrets exist ────
+# Remove this line (and push the file) after wizard stage 13. See PROJECTS.md.
 .github/workflows/deploy.yml
